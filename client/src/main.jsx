@@ -1,0 +1,695 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BellRing, Bike, BriefcaseBusiness, Building2,
+  Car, Check, ChefHat, ChevronDown, Clock3, Eye, FileText, GraduationCap, HardHat, HeartPulse,
+  Keyboard, MapPin, Megaphone, Menu, Package, Palette, Scissors, Search, ShieldCheck,
+  Shirt, Sparkles, SprayCan, Store, UsersRound, UtensilsCrossed, Wallet, Wrench, X
+} from 'lucide-react';
+import './styles.css';
+
+const people = [
+  { name: 'Rafiq Hasan', role: 'Professional Driver', bnRole: 'পেশাদার চালক', years: '8 years', place: 'Dhaka', salary: '৳ 28,000', photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80', initials: 'RH', tone: 'avatar-amber', available: true, createdAt: '2026-11-27', skills: ['Safe driving', 'City routes'] },
+  { name: 'Tasnim Akter', role: 'Mathematics Teacher', bnRole: 'গণিত শিক্ষক', years: '6 years', place: 'Dhaka', salary: '৳ 42,000', photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80', initials: 'TA', tone: 'avatar-rose', createdAt: '2026-11-26', skills: ['O/A Level', 'Mentoring'] },
+  { name: 'Abul Kashem', role: 'Chef / Cook', bnRole: 'শেফ / বাবুর্চি', years: '9 years', place: 'Chattogram', salary: '৳ 35,000', photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80', initials: 'AK', tone: 'avatar-sage', createdAt: '2026-11-25', skills: ['Kitchen operations', 'Bangla cuisine'] },
+  { name: 'Farhana Islam', role: 'Staff Nurse', bnRole: 'স্টাফ নার্স', years: '5 years', place: 'Dhaka', salary: '৳ 38,000', photo: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=200&q=80', initials: 'FI', tone: 'avatar-rose', createdAt: '2026-11-24', skills: ['Patient care', 'ICU support'] },
+  { name: 'Jahangir Alam', role: 'Security Guard', bnRole: 'নিরাপত্তা প্রহরী', years: '11 years', place: 'Dhaka', salary: '৳ 22,000', photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80', initials: 'JA', tone: 'avatar-amber', createdAt: '2026-11-23', skills: ['Site safety', 'Access control'] },
+  { name: 'Sabbir Ahmed', role: 'Delivery Rider', bnRole: 'ডেলিভারি রাইডার', years: '3 years', place: 'Dhaka', salary: '৳ 24,000', photo: 'https://images.unsplash.com/photo-1521119989659-a83eee488004?auto=format&fit=crop&w=200&q=80', initials: 'SA', tone: 'avatar-sage', createdAt: '2026-11-22', skills: ['Route planning', 'Bike licence'] },
+  { name: 'Nusrat Jahan', role: 'Graphic Designer', bnRole: 'গ্রাফিক ডিজাইনার', years: '4 years', place: 'Dhaka', salary: '৳ 45,000', photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80', initials: 'NJ', tone: 'avatar-rose', createdAt: '2026-11-21', skills: ['Illustrator', 'Brand design'] },
+  { name: 'Mizanur Rahman', role: 'Warehouse Supervisor', bnRole: 'গুদাম সুপারভাইজার', years: '7 years', place: 'Chattogram', salary: '৳ 32,000', photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80', initials: 'MR', tone: 'avatar-amber', createdAt: '2026-11-20', skills: ['Inventory', 'Team lead'] },
+  { name: 'Shirin Sultana', role: 'Receptionist', bnRole: 'রিসেপশনিস্ট', years: '2 years', place: 'Dhaka', salary: '৳ 20,000', photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80', initials: 'SS', tone: 'avatar-sage', createdAt: '2026-11-19', skills: ['Front desk', 'Customer care'] },
+  { name: 'Kamal Hossain', role: 'Electrician', bnRole: 'ইলেকট্রিশিয়ান', years: '10 years', place: 'Dhaka', salary: '৳ 30,000', photo: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80', initials: 'KH', tone: 'avatar-amber', createdAt: '2026-11-18', skills: ['Wiring', 'Maintenance'] },
+  { name: 'Nasrin Akter', role: 'Garment Operator', bnRole: 'গার্মেন্টস অপারেটর', years: '6 years', place: 'Gazipur', salary: '৳ 18,000', photo: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=200&q=80', initials: 'NA', tone: 'avatar-rose', createdAt: '2026-11-17', skills: ['Sewing', 'Quality check'] },
+  { name: 'Imran Chowdhury', role: 'Sales Executive', bnRole: 'সেলস এক্সিকিউটিভ', years: '4 years', place: 'Chattogram', salary: '৳ 34,000', photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=200&q=80', initials: 'IC', tone: 'avatar-sage', createdAt: '2026-11-16', skills: ['Client relations', 'Retail sales'] }
+];
+
+const TWEMOJI = 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/';
+const catIcon = (code) => `${TWEMOJI}${code}.svg`;
+
+const allCategories = [
+  { name: 'Teacher & Education', bn: 'শিক্ষা', icon: '', image: '', count: '342 profiles' },
+  { name: 'Graphic Designer & Editor', bn: 'গ্রাফিক ডিজাইনার', icon: '🎨', image: '', count: '298 profiles' },
+  { name: 'Driver & Transport', bn: 'চালক', icon: '🚗', image: '', count: '286 profiles' },
+  { name: 'Sales & Marketing', bn: 'বিক্রয় ও বিপণন', icon: '📈', image: '', count: '274 profiles' },
+  { name: 'Restaurant, Chef & Kitchen', bn: 'রেস্টুরেন্ট ও শেফ', icon: '‍🍳', image: '', count: '261 profiles' },
+  { name: 'Construction & Real Estate', bn: 'নির্মাণ ও রিয়েল এস্টেট', icon: '🏗️', image: '', count: '248 profiles' },
+  { name: 'Delivery Man & Courier', bn: 'ডেলিভারি রাইডার', icon: '🛵', image: '', count: '237 profiles' },
+  { name: 'Retail Sales Associate', bn: 'খুচরা বিক্রয়', icon: '️', image: '', count: '224 profiles' },
+  { name: 'Security Guard & Bouncer', bn: 'নিরাপত্তা প্রহরী', icon: '👮', image: '', count: '212 profiles' },
+  { name: 'Warehouse Staff', bn: 'গুদাম কর্মী', icon: '📦', image: '', count: '198 profiles' },
+  { name: 'Data Entry & Computer Operator', bn: 'ডেটা এন্ট্রি', icon: '⌨️', image: '', count: '187 profiles' },
+  { name: 'Tailor / Garment Worker', bn: 'দর্জি / গার্মেন্টস', icon: '🧵', image: '', count: '176 profiles' },
+  { name: 'Nurse / Caregiver', bn: 'নার্স / সেবিকা', icon: '👩‍⚕️', image: '', count: '164 profiles' },
+  { name: 'Waiter / Housekeeping', bn: 'ওয়েটার / হাউসকিপিং', icon: '🍽️', image: '', count: '153 profiles' },
+  { name: 'Beauty Salon & Spa', bn: 'বিউটি সেলুন', icon: '💅', image: '', count: '142 profiles' },
+  { name: 'Electrical & Mechanical', bn: 'ইলেকট্রিক্যাল', icon: '⚡', image: '', count: '131 profiles' },
+  { name: 'Technician & Engineer', bn: 'টেকনিশিয়ান', icon: '🔧', image: '', count: '124 profiles' },
+  { name: 'Receptionist & Front Desk', bn: 'রিসেপশনিস্ট', icon: '🛎️', image: '', count: '115 profiles' },
+  { name: 'IT & Software', bn: 'আইটি ও সফটওয়্যার', icon: '💻', image: '', count: '108 profiles' },
+  { name: 'E-commerce & Digital Marketing', bn: 'ই-কমার্স', icon: '🛒', image: '', count: '97 profiles' },
+  { name: 'Accounting & Finance', bn: 'অ্যাকাউন্টিং', icon: '💰', image: '', count: '88 profiles' },
+  { name: 'Administration & HR', bn: 'প্রশাসন ও এচআর', icon: '📋', image: '', count: '79 profiles' },
+  { name: 'Customer Support', bn: 'কাস্টমার সাপোর্ট', icon: '🎧', image: '', count: '71 profiles' },
+  { name: 'Hotel & Hospitality', bn: 'হোটেল ও হোসপিটালিটি', icon: '🏨', image: '', count: '63 profiles' },
+  { name: 'Manufacturing & Factory', bn: 'ম্যানুফ্যাকচারিং', icon: '🏭', image: '', count: '55 profiles' },
+  { name: 'Garments & Textile', bn: 'গার্মেন্টস', icon: '🧶', image: '', count: '48 profiles' },
+  { name: 'Other Jobs & Occupations', bn: 'অন্যান্য', icon: '🧰', image: '', count: '120+ categories' }
+];
+
+const categoryOptions = allCategories.map(category => category.name);
+
+const categoryIcons = {
+  'Teacher & Education': '1f4da',
+  'Graphic Designer & Editor': '1f3a8',
+  'Driver & Transport': '1f697',
+  'Sales & Marketing': '1f4c8',
+  'Restaurant, Chef & Kitchen': '1f468-200d-1f373',
+  'Construction & Real Estate': '1f3d7',
+  'Delivery Man & Courier': '1f6f5',
+  'Retail Sales Associate': '1f6cd',
+  'Security Guard & Bouncer': '1f46e',
+  'Warehouse Staff': '1f4e6',
+  'Data Entry & Computer Operator': '2328',
+  'Tailor / Garment Worker': '1f9f5',
+  'Nurse / Caregiver': '1fa7a',
+  'Waiter / Housekeeping': '1f37d',
+  'Beauty Salon & Spa': '1f485',
+  'Electrical & Mechanical': '26a1',
+  'Technician & Engineer': '1f527',
+  'Receptionist & Front Desk': '1f6ce',
+  'IT & Software': '1f4bb',
+  'E-commerce & Digital Marketing': '1f6d2',
+  'Accounting & Finance': '1f4b0',
+  'Administration & HR': '1f4cb',
+  'Customer Support': '1f3a7',
+  'Hotel & Hospitality': '1f3e8',
+  'Manufacturing & Factory': '1f3ed',
+  'Garments & Textile': '1f9f6',
+  'Other Jobs & Occupations': '1f52c'
+};
+const iconFor = (name) => `${TWEMOJI}${categoryIcons[name] || '1f4bc'}.svg`;
+
+const circulars = [
+  { company: 'Northstar Hospitality', sector: 'Hospitality', role: 'Restaurant service team', location: 'Gulshan, Dhaka', posted: 'Today', type: 'Full-time', salary: '৳25k–35k', logo: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/marriotthotels.svg', tone: 'mark-purple', featured: true },
+  { company: 'Meghna Learning Centre', sector: 'Education', role: 'Primary school teachers', location: 'Uttara, Dhaka', posted: '1 day ago', type: 'Part-time', salary: '৳30k–42k', logo: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/googleclassroom.svg', tone: 'mark-orange' },
+  { company: 'Eastern Logistics', sector: 'Transport', role: 'Delivery & route staff', location: 'Chattogram', posted: '2 days ago', type: 'Shift-based', salary: '৳22k–28k', logo: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/dhl.svg', tone: 'mark-green' }
+];
+
+const copy = {
+  en: {
+    navCandidates: 'Find candidates', navCirculars: 'Company circulars', navHow: 'How it works', login: 'Log in', company: 'For companies',
+    eyebrow: 'BANGLADESH’S PEOPLE-FIRST TALENT DIRECTORY', heroA: 'Good people.', heroB: 'Great work.', heroText: 'Meet skilled people ready for their next opportunity. Find the right talent, or make your experience visible.', searchPlaceholder: 'Search a profession or skill', searchButton: 'Explore talent', upload: 'Upload your CV', hiring: 'Hiring for your team?', browse: 'Browse candidates',
+    proof: 'A growing community, built around real opportunity', accounts: 'Account Creation', profiles: 'Active Candidate Profiles', views: 'Profile Views', companies: 'Registered Companies', metricsNote: 'Illustrative preview figures', today: 'Today', totalAccounts: 'Total account creation', totalProfiles: 'Total active candidate profiles', totalViews: 'Total profile views', totalCompanies: 'Total registered companies',
+    clientsEyebrow: 'TRUSTED BY PEOPLE & TEAMS', clientsTitle: 'Names you already know', categoriesEyebrow: 'EXPLORE BY PROFESSION', categoriesTitle: 'Where could your skills take you?', categoriesLink: 'See all categories', candidatesEyebrow: 'READY FOR THEIR NEXT CHAPTER', candidatesTitle: 'Meet the people behind the profiles.', viewProfile: 'View profile', experience: 'experience', expected: 'Expected monthly', verified: 'Profile reviewed',
+    circularEyebrow: 'OPPORTUNITIES FROM COMPANIES', circularTitle: 'A fresh start could be one circular away.', allCirculars: 'View circulars', posted: 'Posted', location: 'Location',
+    joinEyebrow: 'YOUR NEXT CHAPTER STARTS HERE', joinTitle: 'Bring your experience into view.', joinText: 'Create a profile, share your CV, and help the right people find you.', createProfile: 'Create your profile', employerTitle: 'Hiring for your team?', employerText: 'Reach skilled candidates and publish your company circular.', companyAccount: 'Create company account',
+    footerText: 'A place for skills to meet opportunity.', footerBrowse: 'Browse', footerForPeople: 'For people', footerForTeams: 'For companies', footerRights: '© 2026 JobsLagbe. Built for Bangladesh.',
+    actionLogin: 'Log in', actionEmployee: 'Join as employee', actionCompany: 'Company account', actionUpload: 'Upload CV', actionCircular: 'Add circular',
+    salary: 'Salary range', experienceFilter: 'Experience', locationFilter: 'Location', anySalary: 'Any salary', anyExperience: 'Any experience', anyLocation: 'Any location', emptySearch: 'No matching profiles in this sample. Try changing your search.',
+    experienceShort: 'Yrs Exp', expectedShort: 'Expected', fullCv: 'Full CV', viewFullCv: 'View Full CV', contactCandidate: 'Contact Candidate', available: 'Available',
+    heroSalary: 'Salary', heroExperience: 'Experience', heroLocation: 'Location',
+    categoriesNav: 'Categories', circularsNav: 'Circulars', demo: 'Preview data',
+    allCatsEyebrow: 'EVERY PROFESSION, ONE PLACE', allCatsTitle: 'All categories', allCatsText: 'Browse the professions people list on JobsLagbe. Choose a category to see the candidates behind it.', allCatsSearch: 'Search a category', allCatsCount: 'categories', allCatsEmpty: 'No category matches that search.', catProfiles: 'profiles', home: 'Home', backHome: 'Back to home', catCtaTitle: 'Don’t see your profession?', catCtaText: 'Create a profile, add your CV, and let companies find you directly.', catCtaButton: 'Upload your CV',
+    candidatesEyebrowPage: 'THE WHOLE DIRECTORY', candidatesTitlePage: 'All candidates', candidatesTextPage: 'Search skilled people across Bangladesh. Filter by salary, experience, and location, then open a profile to see the full CV.', candidatesCount: 'candidates', newestFirst: 'Newest first', filterSearch: 'Search a name, skill, or profession', applyFilters: 'Apply filters', resetFilters: 'Reset', previous: 'Previous', next: 'Next', page: 'Page', noCandidates: 'No candidates match these filters. Try a wider salary, experience, or location.'
+  },
+  bn: {
+    navCandidates: 'প্রার্থী খুঁজুন', navCirculars: 'কোম্পানির সার্কুলার', navHow: 'যেভাবে কাজ করে', login: 'লগ ইন', company: 'কোম্পানির জন্য',
+    eyebrow: 'বাংলাদেশের দক্ষ মানুষের ঠিকানা', heroA: 'দক্ষ মানুষ।', heroB: 'সম্ভাবনাময় কাজ।', heroText: 'নতুন সুযোগের জন্য প্রস্তুত দক্ষ মানুষের সঙ্গে পরিচিত হোন। আপনার পছন্দের কর্মী খুঁজুন, অথবা নিজের অভিজ্ঞতা তুলে ধরুন।', searchPlaceholder: 'পেশা বা দক্ষতা খুঁজুন', searchButton: 'প্রার্থী খুঁজুন', upload: 'সিভি আপলোড', hiring: 'আপনার দলে কর্মী দরকার?', browse: 'প্রার্থী দেখুন',
+    proof: 'বাস্তব সুযোগকে ঘিরে বেড়ে ওঠা একটি কমিউনিটি', accounts: 'অ্যাকাউন্ট তৈরি', profiles: 'সক্রিয় প্রার্থী প্রোফাইল', views: 'প্রোফাইল দেখা', companies: 'নিবন্ধিত কোম্পানি', metricsNote: 'নমুনা প্রদর্শনী সংখ্যা', today: 'আজ', totalAccounts: 'মোট অ্যাকাউন্ট তৈরি', totalProfiles: 'মোট সক্রিয় প্রার্থী প্রোফাইল', totalViews: 'মোট প্রোফাইল দেখা', totalCompanies: 'মোট নিবন্ধিত কোম্পানি',
+    clientsEyebrow: 'মানুষ ও দলের আস্থায়', clientsTitle: 'পরিচিত নামগুলো', categoriesEyebrow: 'পেশা অনুযায়ী খুঁজুন', categoriesTitle: 'আপনার দক্ষতা কোথায় নিয়ে যাবে?', categoriesLink: 'সব বিভাগ দেখুন', candidatesEyebrow: 'নতুন সুযোগের জন্য প্রস্তুত', candidatesTitle: 'প্রোফাইলের আড়ালে থাকা মানুষগুলোকে চিনুন।', viewProfile: 'প্রোফাইল দেখুন', experience: 'বছরের অভিজ্ঞতা', expected: 'প্রত্যাশিত মাসিক বেতন', verified: 'প্রোফাইল পর্যালোচিত',
+    circularEyebrow: 'কোম্পানির নতুন সুযোগ', circularTitle: 'নতুন শুরু হতে পারে একটি সার্কুলার থেকেই।', allCirculars: 'সব সার্কুলার', posted: 'প্রকাশিত', location: 'অবস্থান',
+    joinEyebrow: 'আপনার পরবর্তী অধ্যায় শুরু হোক', joinTitle: 'আপনার অভিজ্ঞতাকে সবার সামনে আনুন।', joinText: 'প্রোফাইল তৈরি করুন, সিভি দিন, আর সঠিক মানুষকে আপনাকে খুঁজে পেতে সাহায্য করুন।', createProfile: 'প্রোফাইল তৈরি করুন', employerTitle: 'আপনার দলে কর্মী দরকার?', employerText: 'দক্ষ প্রার্থী খুঁজুন এবং আপনার কোম্পানির সার্কুলার প্রকাশ করুন।', companyAccount: 'কোম্পানি অ্যাকাউন্ট খুলুন',
+    footerText: 'দক্ষতার সঙ্গে সুযোগের সংযোগ।', footerBrowse: 'খুঁজুন', footerForPeople: 'কর্মীদের জন্য', footerForTeams: 'কোম্পানির জন্য', footerRights: '© ২০২৬ JobsLagbe. বাংলাদেশকে ঘিরে নির্মিত।',
+    actionLogin: 'লগ ইন', actionEmployee: 'কর্মী হিসেবে যোগ দিন', actionCompany: 'কোম্পানি অ্যাকাউন্ট', actionUpload: 'সিভি আপলোড', actionCircular: 'সার্কুলার দিন',
+    salary: 'বেতনের সীমা', experienceFilter: 'অভিজ্ঞতা', locationFilter: 'অবস্থান', anySalary: 'যেকোনো বেতন', anyExperience: 'যেকোনো অভিজ্ঞতা', anyLocation: 'যেকোনো স্থান', emptySearch: 'এই নমুনা তালিকায় মেলেনি। অনুসন্ধান বদলে দেখুন।',
+    experienceShort: 'বছরের অভিজ্ঞতা', expectedShort: 'প্রত্যাশিত', fullCv: 'সম্পূর্ণ সিভি', viewFullCv: 'সিভি দেখুন', contactCandidate: 'যোগাযোগ করুন', available: 'উপলব্ধ',
+    heroSalary: 'বেতন', heroExperience: 'অভিজ্ঞতা', heroLocation: 'অবস্থান',
+    categoriesNav: 'বিভাগসমূহ', circularsNav: 'সার্কুলার', demo: 'নমুনা তথ্য',
+    allCatsEyebrow: 'সব পেশা, এক জায়গায়', allCatsTitle: 'সব বিভাগ', allCatsText: 'JobsLagbe-এ থাকা পেশাগুলো দেখুন। যেকোনো বিভাগ বেছে নিয়ে সংশ্লিষ্ট প্রার্থী দেখুন।', allCatsSearch: 'বিভাগ খুঁজুন', allCatsCount: 'বিভাগ', allCatsEmpty: 'এই অনুসন্ধানে কোনো বিভাগ মেলেনি।', catProfiles: 'প্রোফাইল', home: 'হোম', backHome: 'হোমে ফিরুন', catCtaTitle: 'আপনার পেশা তালিকায় নেই?', catCtaText: 'প্রোফাইল তৈরি করুন, সিভি যোগ করুন, কোম্পানিগুলো আপনাকে খুঁজে পাবে।', catCtaButton: 'সিভি আপলোড করুন',
+    candidatesEyebrowPage: 'সম্পূর্ণ ডিরেক্টরি', candidatesTitlePage: 'সব প্রার্থী', candidatesTextPage: 'বাংলাদেশজুড়ে দক্ষ মানুষ খুঁজুন। বেতন, অভিজ্ঞতা ও অবস্থান দিয়ে ফিল্টার করুন, তারপর সম্পূর্ণ সিভি দেখুন।', candidatesCount: 'প্রার্থী', newestFirst: 'নতুন আগে', filterSearch: 'নাম, দক্ষতা বা পেশা খুঁজুন', applyFilters: 'ফিল্টার করুন', resetFilters: 'রিসেট', previous: 'আগের', next: 'পরের', page: 'পৃষ্ঠা', noCandidates: 'এই ফিল্টারে কোনো প্রার্থী মেলেনি। বেতন, অভিজ্ঞতা বা অবস্থান বদলে দেখুন।'
+  }
+};
+
+function Logo({ footer = false }) {
+  return <a className={`brand ${footer ? 'brand-footer' : ''}`} href="#/" aria-label="JobsLagbe home"><img src="/assets/jobs-lagbe-wordmark.jpeg" alt="JobsLagbe" /></a>;
+}
+
+function Avatar({ person, large = false }) {
+  return <div className={`avatar ${person.tone} ${large ? 'avatar-large' : ''}`} aria-hidden="true">{person.photo ? <img src={person.photo} alt="" loading="lazy" /> : <><span>{person.initials}</span><i>{person.name.split(' ').at(-1)?.[0]}</i></>}</div>;
+}
+
+function SearchField({ value, onChange, placeholder, label, options }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const wrapper = useRef(null);
+
+  const q = value.trim().toLowerCase();
+  const matches = options.filter(option => !q || option.toLowerCase().includes(q)).slice(0, 8);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (event) => {
+      if (wrapper.current && !wrapper.current.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [open]);
+
+  const choose = (option) => {
+    onChange(option);
+    setOpen(false);
+    setActive(-1);
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape') { setOpen(false); setActive(-1); return; }
+    if (!open) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActive(current => Math.min(current + 1, matches.length - 1));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActive(current => Math.max(current - 1, 0));
+    } else if (event.key === 'Enter' && active >= 0) {
+      event.preventDefault();
+      choose(matches[active]);
+    } else if (event.key === 'Tab') {
+      setOpen(false);
+    }
+  };
+
+  return <div className="search-field" ref={wrapper}>
+    <label className="hero-search-input">
+      <Search size={20} aria-hidden="true" />
+      <span className="sr-only">{placeholder}</span>
+      <input
+        value={value}
+        placeholder={placeholder}
+        onChange={event => { onChange(event.target.value); setOpen(true); setActive(-1); }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={onKeyDown}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls="search-category-list"
+        aria-autocomplete="list"
+        aria-label={label}
+      />
+      <ChevronDown className={`search-field-caret ${open ? 'is-open' : ''}`} size={16} aria-hidden="true" />
+    </label>
+    {open && matches.length > 0 && <ul className="search-panel" id="search-category-list" role="listbox" aria-label={label}>
+      {matches.map((option, i) => <li key={option} role="option" aria-selected={i === active}>
+        <button type="button" className={i === active ? 'is-active' : ''} onMouseEnter={() => setActive(i)} onClick={() => choose(option)}>
+          <BriefcaseBusiness size={15} aria-hidden="true" /> {option}
+        </button>
+      </li>)}
+    </ul>}
+  </div>;
+}
+
+function SelectMenu({ label, value, options, onChange, icon }) {
+  const [open, setOpen] = useState(false);
+  const wrapper = useRef(null);
+  const current = options.find(option => option.value === value) ?? options[0];
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (event) => {
+      if (wrapper.current && !wrapper.current.contains(event.target)) setOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  return <div className="select-menu" ref={wrapper}>
+    <button type="button" className="select-trigger" aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)}>
+      <span className="select-icon" aria-hidden="true">{icon}</span>
+      <span className="select-label">{current.label}</span>
+      <ChevronDown className={`select-caret ${open ? 'is-open' : ''}`} size={15} aria-hidden="true" />
+    </button>
+    {open && <ul className="select-panel" role="listbox" aria-label={label}>
+      {options.map(option => <li key={option.value} role="option" aria-selected={option.value === value}>
+        <button type="button" onClick={() => { onChange(option.value); setOpen(false); }}>{option.label}</button>
+      </li>)}
+    </ul>}
+  </div>;
+}
+
+function SiteHeader({ t, language, setLanguage, page, onAction }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const link = (hash) => (page === 'home' ? hash : '#/');
+  return <header className="site-header">
+    <div className="nav-shell">
+      <Logo />
+      <button className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} aria-expanded={mobileOpen} aria-label={mobileOpen ? 'Close menu' : 'Open menu'}>{mobileOpen ? <X /> : <Menu />}</button>
+      <nav className={`main-nav ${mobileOpen ? 'nav-open' : ''}`} aria-label="Main navigation">
+        <a href="#/candidates" onClick={() => setMobileOpen(false)}>{t.navCandidates}</a>
+        <a href={link('#circulars')} onClick={() => setMobileOpen(false)}>{t.navCirculars}</a>
+        <a href={link('#how-it-works')} onClick={() => setMobileOpen(false)}>{t.navHow}</a>
+      </nav>
+      <div className="nav-actions">
+        <button className="language-toggle" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')} aria-label="Switch language">{language === 'en' ? 'বাংলা' : 'English'} <ChevronDown size={14} /></button>
+        <button className="login-link" onClick={() => onAction('Log in will be available when accounts are connected.')}>{t.login}</button>
+        <button className="button button-small button-outline" onClick={() => onAction('Company registration will be available when accounts are connected.')}>{t.company}</button>
+      </div>
+    </div>
+  </header>;
+}
+
+function SiteFooter({ t, language, setLanguage, page, onAction, uploadCv }) {
+  const link = (hash) => (page === 'home' ? hash : '#/');
+  return <footer className="site-footer"><div className="footer-main"><div className="footer-brand"><div className="footer-lockup"><img className="brand-mark" src="/assets/jobs-lagbe-mark.jpeg" alt="" aria-hidden="true" /><Logo footer /></div><p>{t.footerText}</p><span className="footer-location"><MapPin size={14} /> Bangladesh</span></div><div className="footer-column"><strong>{t.footerBrowse}</strong><a href={link('#categories')}>{t.categoriesNav}</a><a href="#/candidates">{t.navCandidates}</a><a href={link('#circulars')}>{t.circularsNav}</a></div><div className="footer-column"><strong>{t.footerForPeople}</strong><button onClick={uploadCv}>{t.actionUpload}</button><button onClick={() => onAction('Employee registration will be available when accounts are connected.')}>{t.actionEmployee}</button></div><div className="footer-column"><strong>{t.footerForTeams}</strong><button onClick={() => onAction('Company registration will be available when accounts are connected.')}>{t.actionCompany}</button><a href={link('#circular-packages')}>Circular packages</a></div><div className="footer-locale"><button onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}>{language === 'en' ? 'বাংলা' : 'English'} <ChevronDown size={14} /></button></div></div><div className="footer-bottom"><span>{t.footerRights}</span><span>Made for people. Rooted in Bangladesh.</span></div></footer>;
+}
+
+function FloatingBar({ t, onAction, uploadCv }) {
+  return <nav className="floating-actions" aria-label="Quick actions"><button className="float-login" onClick={() => onAction('Log in will be available when accounts are connected.')}>{t.actionLogin}</button><button className="float-employee" onClick={() => onAction('Employee registration will be available when accounts are connected.')}>{t.actionEmployee}</button><button className="float-company" onClick={() => onAction('Company registration will be available when accounts are connected.')}>{t.actionCompany}</button><button className="float-upload" onClick={uploadCv}><span className="upload-icon"><FileText size={17} /></span>{t.actionUpload}<ArrowUpRight className="float-arrow" size={15} /></button><button className="float-circular" onClick={() => onAction('Company registration will be available when accounts are connected.')}>{t.actionCircular}</button></nav>;
+}
+
+function CandidateCard({ person, t, onProfile }) {
+  const role = t === copy.bn ? person.bnRole : person.role;
+  return <article className={`candidate-card ${person.available ? 'is-available' : ''}`}>
+    <div className="candidate-card-top">
+      <div className="candidate-card-copy">
+        <h3>{person.name}</h3>
+        <p className="candidate-card-role">{role}</p>
+        <div className="candidate-card-meta">
+          <span><Clock3 size={15} /> {person.years} {t.experienceShort}</span>
+          <i className="meta-divider" aria-hidden="true"></i>
+          <span>{person.available ? `${t.expectedShort} ` : ''}<strong>{person.salary}</strong></span>
+        </div>
+        <div className="candidate-card-location"><MapPin size={15} /> {person.place}, Bangladesh</div>
+      </div>
+      <div className="candidate-avatar-wrap">
+        <Avatar person={person} />
+        {person.available && <span className="available-pill">{t.available}</span>}
+      </div>
+    </div>
+    <div className="candidate-card-actions">
+      <button className="cv-button" onClick={() => onProfile(person)}>{person.available ? t.viewFullCv : t.fullCv}</button>
+      {person.available && <button className="contact-button" onClick={() => onProfile(person)}>{t.contactCandidate}</button>}
+    </div>
+  </article>;
+}
+
+function HomePage({ t, language, query, setQuery, salary, setSalary, experience, setExperience, location, setLocation, visiblePeople, searched, setSearched, submitSearch, onProfile, onAction, uploadCv }) {
+  const logosA = [
+    { name: 'Google', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/google.svg' },
+    { name: 'Microsoft', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/microsoft.svg' },
+    { name: 'Apple', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/apple.svg' },
+    { name: 'Amazon', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/amazon.svg' },
+    { name: 'Meta', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/meta.svg' },
+    { name: 'Netflix', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/netflix.svg' },
+    { name: 'Spotify', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/spotify.svg' },
+    { name: 'Airbnb', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/airbnb.svg' },
+  ];
+  const logosB = [
+    { name: 'Slack', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/slack.svg' },
+    { name: 'Shopify', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/shopify.svg' },
+    { name: 'Uber', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/uber.svg' },
+    { name: 'Stripe', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/stripe.svg' },
+    { name: 'GitHub', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/github.svg' },
+    { name: 'Figma', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/figma.svg' },
+    { name: 'Dropbox', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/dropbox.svg' },
+    { name: 'LinkedIn', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/linkedin.svg' },
+  ];
+  const logosC = [
+    { name: 'Adobe', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/adobe.svg' },
+    { name: 'Notion', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/notion.svg' },
+    { name: 'Zoom', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/zoom.svg' },
+    { name: 'Atlassian', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/atlassian.svg' },
+    { name: 'Salesforce', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/salesforce.svg' },
+    { name: 'PayPal', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/paypal.svg' },
+    { name: 'YouTube', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/youtube.svg' },
+    { name: 'Discord', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/discord.svg' },
+  ];
+  const [circularQuery, setCircularQuery] = useState('');
+  const [circularType, setCircularType] = useState('');
+  const [circularLocation, setCircularLocation] = useState('');
+
+  const circularOptions = [...new Set([...circulars.map(item => item.role), ...circulars.map(item => item.company), 'Driver', 'Chef', 'Teacher', 'Sales', 'Delivery Rider', 'Security Guard', 'Electrician', 'Garment Worker'])];
+  const visibleCirculars = circulars.filter(item => {
+    const q = circularQuery.trim().toLowerCase();
+    const matchesQuery = !q || `${item.role} ${item.company} ${item.sector}`.toLowerCase().includes(q);
+    const matchesType = !circularType || item.type === circularType;
+    const matchesLocation = !circularLocation || item.location.includes(circularLocation);
+    return matchesQuery && matchesType && matchesLocation;
+  });
+
+  const row = (logos, dir, key) => (
+    <div className={`logo-marquee ${dir}`} key={key} aria-hidden="true">
+      <div className="logo-track">
+        {[...logos, ...logos].map((logo, i) => (
+          <span className="logo-pill" key={`${key}-${logo.name}-${i}`}>
+            <img src={logo.src} alt="" loading="lazy" width="22" height="22" />
+            <span>{logo.name}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+
+  return <main id="main" tabIndex="-1">
+    <section className="hero-section" aria-labelledby="hero-title">
+      <div className="hero-shell">
+        <div className="hero-copy">
+          <p className="eyebrow"><span className="eyebrow-mark"></span>{t.eyebrow}</p>
+          <h1 id="hero-title"><span className="hero-line hero-line-one">{t.heroA}</span><em className="hero-line hero-line-two">{t.heroB}</em></h1>
+          <p className="hero-description">{t.heroText}</p>
+          <form className="hero-search" onSubmit={submitSearch} role="search">
+            <SearchField value={query} onChange={setQuery} placeholder={t.searchPlaceholder} label={t.searchPlaceholder} options={categoryOptions} />
+            <span className="search-divider" aria-hidden="true"></span>
+            <SelectMenu label={t.experienceFilter} value={experience} onChange={setExperience} icon={<BriefcaseBusiness size={18} />} options={[{ value: '', label: t.heroExperience }, { value: '0-2', label: '0–2 yrs' }, { value: '3-5', label: '3–5 yrs' }, { value: '6+', label: '6+ yrs' }]} />
+            <span className="search-divider" aria-hidden="true"></span>
+            <SelectMenu label={t.salary} value={salary} onChange={setSalary} icon={<Wallet size={18} />} options={[{ value: '', label: t.heroSalary }, { value: '0-30', label: '৳0–30k' }, { value: '30-50', label: '৳30–50k' }, { value: '50+', label: '৳50k+' }]} />
+            <span className="search-divider" aria-hidden="true"></span>
+            <SelectMenu label={t.locationFilter} value={location} onChange={setLocation} icon={<MapPin size={18} />} options={[{ value: '', label: t.heroLocation }, { value: 'Dhaka', label: 'Dhaka' }, { value: 'Chattogram', label: 'Chattogram' }]} />
+            <button type="submit" className="hero-search-submit">{t.searchButton} <ArrowRight size={17} /></button>
+          </form>
+        </div>
+      </div>
+      <div className="hero-bottom-accent"></div>
+    </section>
+
+    <section className="client-section" aria-labelledby="metrics-title">
+      <div className="metrics-shell">
+        <h2 id="metrics-title" className="sr-only">{t.proof}</h2>
+        <div className="metrics-panel">
+          <article className="metric-card">
+            <span className="metric-icon"><FileText size={22} aria-hidden="true" /></span>
+            <p className="metric-title">{t.accounts}</p>
+            <p className="metric-value">482</p>
+            <p className="metric-caption">{t.totalAccounts}</p>
+          </article>
+          <article className="metric-card">
+            <span className="metric-icon is-lilac"><UsersRound size={22} aria-hidden="true" /></span>
+            <p className="metric-title">{t.profiles}</p>
+            <p className="metric-value">736</p>
+            <p className="metric-caption">{t.totalProfiles}</p>
+          </article>
+          <article className="metric-card">
+            <span className="metric-icon"><Eye size={22} aria-hidden="true" /></span>
+            <p className="metric-title">{t.views}</p>
+            <p className="metric-value">915</p>
+            <p className="metric-caption">{t.totalViews}</p>
+          </article>
+          <article className="metric-card">
+            <span className="metric-icon is-lilac"><Building2 size={22} aria-hidden="true" /></span>
+            <p className="metric-title">{t.companies}</p>
+            <p className="metric-value">268</p>
+            <p className="metric-caption">{t.totalCompanies}</p>
+          </article>
+        </div>
+      </div>
+
+    </section>
+
+    <section className="category-section" id="categories">
+      <div className="section-shell"><div className="section-heading"><div><span className="section-kicker">{t.categoriesEyebrow}</span><h2>{t.categoriesTitle}</h2></div></div>
+        <div className="cat-tile-grid">{allCategories.map((category, i) => <a href="#candidates" onClick={() => { setQuery(category.name.split(' ')[0]); setSearched(true); }} className={`cat-tile ${i < 6 ? 'cat-tile-lg' : ''}`} key={category.name}><span className="cat-tile-icon"><img src={iconFor(category.name)} alt="" loading="lazy" /></span><span className="cat-tile-text"><span className="cat-tile-name">{language === 'bn' ? category.bn : category.name}</span><span className="cat-tile-count">{category.count}</span></span>{i < 6 && <span className="cat-tile-go" aria-hidden="true"><ArrowUpRight size={15} /></span>}</a>)}</div>
+      </div>
+    </section>
+
+    <section className="candidates-section" id="candidates">
+      <div className="section-shell candidates-shell"><div className="section-heading"><div><span className="section-kicker">{t.candidatesEyebrow}</span><h2>{t.candidatesTitle}</h2></div><a href="#/candidates" className="underlined-link">{t.browse} <ArrowUpRight size={16} /></a></div>
+        <div className="results-top"><span><b>{searched ? visiblePeople.length : '2,180'}</b> {language === 'bn' ? 'টি নমুনা প্রোফাইল' : 'profiles in the directory'} <small className="preview-data-note">· {t.demo}</small></span><span className="sort-label"><ArrowDown size={14} /> Newest profiles first</span></div>
+        {visiblePeople.length ? <div className="candidate-grid">{visiblePeople.map(person => <CandidateCard key={person.name} person={person} t={t} onProfile={onProfile} />)}</div> : <div className="empty-state"><Search size={24} /><strong>{t.emptySearch}</strong><button className="text-action" onClick={() => { setQuery(''); setSalary(''); setExperience(''); setLocation(''); }}>{language === 'bn' ? 'ফিল্টার মুছুন' : 'Clear filters'} <X size={15} /></button></div>}
+      </div>
+    </section>
+
+    <section className="circulars-section" id="circulars">
+      <div className="section-shell">
+        <div className="section-heading">
+          <div><span className="section-kicker">{t.circularEyebrow}</span><h2>{t.circularTitle}</h2></div>
+          <a href="#circulars" className="underlined-link">{t.allCirculars} <ArrowUpRight size={16} /></a>
+        </div>
+        <div className="circular-stats">
+          <article className="circular-stat">
+            <span className="circular-stat-icon"><Megaphone size={20} aria-hidden="true" /></span>
+            <p className="circular-stat-label">Total circulars</p>
+            <p className="circular-stat-value">1,284</p>
+            <p className="circular-stat-note">Published since launch</p>
+          </article>
+          <article className="circular-stat">
+            <span className="circular-stat-icon is-lilac"><Clock3 size={20} aria-hidden="true" /></span>
+            <p className="circular-stat-label">Live circulars</p>
+            <p className="circular-stat-value">342</p>
+            <p className="circular-stat-note">Open for applications now</p>
+          </article>
+          <article className="circular-stat">
+            <span className="circular-stat-icon"><Building2 size={20} aria-hidden="true" /></span>
+            <p className="circular-stat-label">Hiring companies</p>
+            <p className="circular-stat-value">126</p>
+            <p className="circular-stat-note">Registered employers</p>
+          </article>
+          <article className="circular-stat">
+            <span className="circular-stat-icon is-lilac"><Sparkles size={20} aria-hidden="true" /></span>
+            <p className="circular-stat-label">New this week</p>
+            <p className="circular-stat-value">58</p>
+            <p className="circular-stat-note">Fresh circulars added</p>
+          </article>
+        </div>
+        <div className="circular-search-block">
+          <div className="circular-search-intro">
+            <span className="circular-search-kicker">FIND A CIRCULAR</span>
+            <p>Search open roles by profession, company, job type, or location.</p>
+          </div>
+          <form className="circular-search" onSubmit={event => event.preventDefault()} role="search">
+            <SearchField value={circularQuery} onChange={setCircularQuery} placeholder="Search role or company" label="Search circulars" options={circularOptions} />
+            <span className="search-divider" aria-hidden="true"></span>
+            <SelectMenu label="Job type" value={circularType} onChange={setCircularType} icon={<BriefcaseBusiness size={18} />} options={[{ value: '', label: 'Job type' }, { value: 'Full-time', label: 'Full-time' }, { value: 'Part-time', label: 'Part-time' }, { value: 'Shift-based', label: 'Shift-based' }]} />
+            <span className="search-divider" aria-hidden="true"></span>
+            <SelectMenu label="Location" value={circularLocation} onChange={setCircularLocation} icon={<MapPin size={18} />} options={[{ value: '', label: 'Location' }, { value: 'Dhaka', label: 'Dhaka' }, { value: 'Chattogram', label: 'Chattogram' }]} />
+            <button type="submit" className="circular-search-submit"><Search size={17} aria-hidden="true" /> Search circulars</button>
+          </form>
+          <p className="circular-search-count" aria-live="polite">{visibleCirculars.length} open circular{visibleCirculars.length === 1 ? '' : 's'} · newest first</p>
+        </div>
+        {visibleCirculars.length === 0 && <p className="circular-empty">No circular matches that search. Try another role, job type, or location.</p>}
+        <div className="circular-grid">
+          {visibleCirculars.map(item => <article className={`circular-card ${item.featured ? 'is-featured' : ''}`} key={item.company}>
+            <div className="circular-card-head">
+              <div className={`circular-logo ${item.tone}`}><img src={item.logo} alt="" loading="lazy" /></div>
+              <span className="circular-badge">{item.featured ? 'Featured' : item.sector}</span>
+            </div>
+            <p className="circular-company">{item.company}</p>
+            <h3 className="circular-role">{item.role}</h3>
+            <div className="circular-tags">
+              <span><MapPin size={14} /> {item.location}</span>
+              <span><BriefcaseBusiness size={14} /> {item.type}</span>
+              <span><Wallet size={14} /> {item.salary}</span>
+            </div>
+            <div className="circular-card-foot">
+              <span className="circular-posted"><Clock3 size={14} /> {item.posted}</span>
+              <a className="circular-view" href="#circular-packages">View circular <ArrowUpRight size={15} /></a>
+            </div>
+          </article>)}
+        </div>
+        <div className="package-note" id="circular-packages"><div><span className="package-mark"><Megaphone size={18} /></span><span><b>Post your next circular</b><small>Reach active candidates across Bangladesh. Live for 30 days.</small></span></div><span className="package-price"><b>৳100</b> Standard <span className="package-divider">/</span> <b>৳500</b> <span className="featured-word">Top / Featured</span></span><button className="button button-dark" onClick={() => onAction('Company registration will be available when accounts are connected.')}>Add a circular <ArrowRight size={16} /></button></div>
+      </div>
+    </section>
+
+    <section className="join-section" id="how-it-works"><div className="join-shell"><div className="join-copy"><span className="section-kicker">{t.joinEyebrow}</span><h2>{t.joinTitle}</h2><p>{t.joinText}</p><button className="button button-white" onClick={uploadCv}>{t.createProfile} <ArrowRight size={17} /></button></div><div className="join-divider"></div><div className="join-company"><span className="join-symbol"><BriefcaseBusiness size={19} /></span><h3>{t.employerTitle}</h3><p>{t.employerText}</p><button className="join-company-link" onClick={() => onAction('Company registration will be available when accounts are connected.')}>{t.companyAccount} <ArrowUpRight size={16} /></button></div><span className="join-ornament ornament-a"></span><span className="join-ornament ornament-b"></span></div></section>
+
+    <section className="trusted-section" aria-labelledby="clients-title">
+      <div className="section-shell trusted-head">
+        <span className="section-kicker">{t.clientsEyebrow}</span>
+        <h2 id="clients-title">{t.clientsTitle}</h2>
+      </div>
+      <div className="logo-marquees">
+        {row(logosA, 'to-left', 'a')}
+        {row(logosB, 'to-right', 'b')}
+        {row(logosC, 'to-left', 'c')}
+      </div>
+    </section>
+  </main>;
+}
+
+function CategoriesPage({ t, language, search, setSearch, uploadCv }) {
+  const list = allCategories.filter(category => {
+    const q = search.trim().toLowerCase();
+    return !q || `${category.name} ${category.bn}`.toLowerCase().includes(q);
+  });
+
+  return <main id="main" tabIndex="-1">
+    <section className="page-hero" aria-labelledby="categories-title">
+      <div className="section-shell">
+        <nav className="breadcrumb" aria-label="Breadcrumb"><a href="#/">{t.home}</a><span aria-hidden="true">/</span><span aria-current="page">{t.categoriesNav}</span></nav>
+        <span className="section-kicker">{t.allCatsEyebrow}</span>
+        <h1 id="categories-title">{t.allCatsTitle}</h1>
+        <p className="page-hero-text">{t.allCatsText}</p>
+        <label className="category-search"><Search size={19} /><span className="sr-only">{t.allCatsSearch}</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder={t.allCatsSearch} /></label>
+      </div>
+    </section>
+
+    <section className="directory-section" aria-label="Category directory">
+      <div className="section-shell">
+        <div className="directory-top"><span><b>{list.length}</b> {t.allCatsCount}</span><a href="#/" className="underlined-link"><ArrowLeft size={15} /> {t.backHome}</a></div>
+        {list.length ? <div className="directory-grid">{list.map(({ name, bn, count, Icon }) => <a className="directory-card" key={name} href={`#/candidates?q=${encodeURIComponent(name.split(' ')[0])}`}><span className="directory-icon" aria-hidden="true"><Icon size={22} /></span><span className="directory-copy"><b>{language === 'bn' ? bn : name}</b><small>{count} {t.catProfiles}</small></span><ArrowUpRight className="directory-arrow" size={17} /></a>)}</div> : <div className="empty-state"><Search size={24} /><strong>{t.allCatsEmpty}</strong><button className="text-action" onClick={() => setSearch('')}>{language === 'bn' ? 'অনুসন্ধান মুছুন' : 'Clear search'} <X size={15} /></button></div>}
+      </div>
+    </section>
+
+    <section className="cat-cta"><div className="cat-cta-shell"><div><h2>{t.catCtaTitle}</h2><p>{t.catCtaText}</p></div><button className="button button-primary" onClick={uploadCv}>{t.catCtaButton} <ArrowRight size={17} /></button></div></section>
+  </main>;
+}
+
+const PER_PAGE = 6;
+
+function CandidatesPage({ t, language, initialQuery, filterKey, onProfile, uploadCv }) {
+  const [search, setSearch] = useState(initialQuery || '');
+  const [salary, setSalary] = useState('');
+  const [experience, setExperience] = useState('');
+  const [location, setLocation] = useState('');
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setSearch(initialQuery || '');
+    setPage(1);
+  }, [filterKey, initialQuery]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, salary, experience, location]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return people
+      .filter(person => {
+        const matchesQuery = !q || `${person.name} ${person.role} ${person.bnRole} ${person.skills.join(' ')}`.toLowerCase().includes(q);
+        const years = Number.parseInt(person.years, 10);
+        const matchesExperience = !experience || (experience === '0-2' ? years <= 2 : experience === '3-5' ? years >= 3 && years <= 5 : years >= 6);
+        const amount = Number(person.salary.replace(/[^0-9]/g, ''));
+        const matchesSalary = !salary || (salary === '0-30' ? amount <= 30000 : salary === '30-50' ? amount > 30000 && amount <= 50000 : amount > 50000);
+        const matchesLocation = !location || person.place === location;
+        return matchesQuery && matchesExperience && matchesSalary && matchesLocation;
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }, [search, salary, experience, location]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const shown = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+  const hasFilters = Boolean(search || salary || experience || location);
+  const reset = () => { setSearch(''); setSalary(''); setExperience(''); setLocation(''); };
+
+  return <main id="main" tabIndex="-1">
+    <section className="page-hero" aria-labelledby="candidates-title">
+      <div className="section-shell">
+        <nav className="breadcrumb" aria-label="Breadcrumb"><a href="#/">{t.home}</a><span aria-hidden="true">/</span><span aria-current="page">{t.navCandidates}</span></nav>
+        <span className="section-kicker">{t.candidatesEyebrowPage}</span>
+        <h1 id="candidates-title">{t.candidatesTitlePage}</h1>
+        <p className="page-hero-text">{t.candidatesTextPage}</p>
+        <label className="category-search"><Search size={19} /><span className="sr-only">{t.filterSearch}</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder={t.filterSearch} /></label>
+      </div>
+    </section>
+
+    <section className="directory-section" aria-label="Candidate directory">
+      <div className="section-shell">
+        <div className="candidate-filter-bar">
+          <SelectMenu label={t.experienceFilter} value={experience} onChange={setExperience} icon={<BriefcaseBusiness size={17} />} options={[{ value: '', label: t.anyExperience }, { value: '0-2', label: '0–2 years' }, { value: '3-5', label: '3–5 years' }, { value: '6+', label: '6+ years' }]} />
+          <SelectMenu label={t.salary} value={salary} onChange={setSalary} icon={<Wallet size={17} />} options={[{ value: '', label: t.anySalary }, { value: '0-30', label: '৳0–30k' }, { value: '30-50', label: '৳30–50k' }, { value: '50+', label: '৳50k+' }]} />
+          <SelectMenu label={t.locationFilter} value={location} onChange={setLocation} icon={<MapPin size={17} />} options={[{ value: '', label: t.anyLocation }, { value: 'Dhaka', label: 'Dhaka' }, { value: 'Chattogram', label: 'Chattogram' }]} />
+          <button className="filter-reset" onClick={reset} disabled={!hasFilters}>{t.resetFilters} <X size={14} /></button>
+        </div>
+
+        <div className="directory-top"><span><b>{filtered.length}</b> {t.candidatesCount}</span><span className="sort-label"><ArrowDown size={14} /> {t.newestFirst}</span></div>
+
+        {shown.length
+          ? <div className="candidate-grid">{shown.map(person => <CandidateCard key={person.name} person={person} t={t} onProfile={onProfile} />)}</div>
+          : <div className="empty-state"><Search size={24} /><strong>{t.noCandidates}</strong><button className="text-action" onClick={reset}>{language === 'bn' ? 'ফিল্টার মুছুন' : 'Clear filters'} <X size={15} /></button></div>}
+
+        {totalPages > 1 && <nav className="pagination" aria-label="Pagination">
+          <button className="page-step" onClick={() => setPage(currentPage - 1)} disabled={currentPage === 1}><ArrowLeft size={16} /> {t.previous}</button>
+          <div className="page-numbers">{Array.from({ length: totalPages }, (_, index) => index + 1).map(number => <button key={number} className={`page-number ${number === currentPage ? 'is-current' : ''}`} aria-current={number === currentPage ? 'page' : undefined} onClick={() => setPage(number)}>{number}</button>)}</div>
+          <button className="page-step" onClick={() => setPage(currentPage + 1)} disabled={currentPage === totalPages}>{t.next} <ArrowRight size={16} /></button>
+        </nav>}
+
+        <div className="candidate-page-cta"><p>{t.catCtaTitle}</p><button className="button button-primary" onClick={uploadCv}>{t.catCtaButton} <ArrowRight size={17} /></button></div>
+      </div>
+    </section>
+  </main>;
+}
+
+function App() {
+  const [language, setLanguage] = useState('en');
+  const [query, setQuery] = useState('');
+  const [salary, setSalary] = useState('');
+  const [experience, setExperience] = useState('');
+  const [location, setLocation] = useState('');
+  const [searched, setSearched] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [profile, setProfile] = useState(null);
+  const [categorySearch, setCategorySearch] = useState('');
+  const [hash, setHash] = useState(() => window.location.hash);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setHash(window.location.hash);
+      if (window.location.hash.startsWith('#/')) window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (hash.startsWith('#/candidates')) return;
+    const queryIndex = hash.indexOf('?');
+    if (queryIndex === -1) return;
+    const params = new URLSearchParams(hash.slice(queryIndex + 1));
+    const q = params.get('q');
+    if (!q) return;
+    setQuery(q);
+    setSearched(true);
+    requestAnimationFrame(() => document.getElementById('candidates')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, [hash]);
+
+  const t = copy[language];
+  const visiblePeople = useMemo(() => people.filter(person => {
+    const q = query.trim().toLowerCase();
+    const matchesQuery = !q || `${person.name} ${person.role} ${person.bnRole} ${person.skills.join(' ')}`.toLowerCase().includes(q);
+    const years = Number.parseInt(person.years, 10);
+    const matchesExperience = !experience || (experience === '0-2' ? years <= 2 : experience === '3-5' ? years >= 3 && years <= 5 : years >= 6);
+    const amount = Number(person.salary.replace(/[^0-9]/g, ''));
+    const matchesSalary = !salary || (salary === '0-30' ? amount <= 30000 : salary === '30-50' ? amount > 30000 && amount <= 50000 : amount > 50000);
+    const matchesLocation = !location || person.place === location;
+    return matchesQuery && matchesExperience && matchesSalary && matchesLocation;
+  }), [query, salary, experience, location]);
+
+  const action = (message) => setNotice(message);
+  const uploadCv = () => document.getElementById('cv-upload').click();
+  const handleFile = (event) => {
+    const file = event.target.files?.[0];
+    if (file) action(`${file.name} selected. Sign in or register to finish uploading your CV.`);
+  };
+  const submitSearch = (event) => { event.preventDefault(); setSearched(true); document.getElementById('candidates')?.scrollIntoView({ behavior: 'smooth' }); };
+  const skipToMain = (event) => { event.preventDefault(); document.getElementById('main')?.focus(); };
+  const isCategories = hash.startsWith('#/categories');
+  const isCandidates = hash.startsWith('#/candidates');
+  const page = isCandidates ? 'candidates' : isCategories ? 'categories' : 'home';
+  const hashQuery = (() => {
+    const queryIndex = hash.indexOf('?');
+    return queryIndex === -1 ? '' : new URLSearchParams(hash.slice(queryIndex + 1)).get('q') || '';
+  })();
+  const homePeople = searched ? visiblePeople : visiblePeople.slice(0, 12);
+
+  return <div className="site" id="top">
+    <a className="skip-link" href="#main" onClick={skipToMain}>Skip to content</a>
+    <SiteHeader t={t} language={language} setLanguage={setLanguage} page={page} onAction={action} />
+    {isCandidates
+      ? <CandidatesPage t={t} language={language} initialQuery={hashQuery} filterKey={hash} onProfile={setProfile} uploadCv={uploadCv} />
+      : isCategories
+        ? <CategoriesPage t={t} language={language} search={categorySearch} setSearch={setCategorySearch} uploadCv={uploadCv} />
+        : <HomePage t={t} language={language} query={query} setQuery={setQuery} salary={salary} setSalary={setSalary} experience={experience} setExperience={setExperience} location={location} setLocation={setLocation} visiblePeople={homePeople} searched={searched} setSearched={setSearched} submitSearch={submitSearch} onProfile={setProfile} onAction={action} uploadCv={uploadCv} />}
+    <SiteFooter t={t} language={language} setLanguage={setLanguage} page={page} onAction={action} uploadCv={uploadCv} />
+    <FloatingBar t={t} onAction={action} uploadCv={uploadCv} />
+    <input id="cv-upload" className="sr-only" type="file" accept=".pdf,.doc,.docx" onChange={handleFile} aria-label="Choose a CV file" />
+    {notice && <div className="toast" role="status"><span><Check size={17} /></span><p>{notice}</p><button onClick={() => setNotice('')} aria-label="Dismiss message"><X size={17} /></button></div>}
+    {profile && <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget) setProfile(null); }}><section className="profile-modal" role="dialog" aria-modal="true" aria-labelledby="modal-profile-name"><button className="modal-close" onClick={() => setProfile(null)} aria-label="Close profile"><X /></button><Avatar person={profile} large /><span className="section-kicker">{t.verified}</span><h2 id="modal-profile-name">{profile.name}</h2><p className="candidate-role">{language === 'bn' ? profile.bnRole : profile.role}</p><div className="candidate-meta"><span><Clock3 size={14} /> {profile.years} {t.experience}</span><span><MapPin size={14} /> {profile.place}</span></div><p className="modal-note">Demo profile preview. Full candidate details will be available after account and profile access are connected.</p><button className="button button-primary" onClick={() => { setProfile(null); action('Sign in to continue to the full candidate profile.'); }}>{t.viewProfile} <ArrowRight size={16} /></button></section></div>}
+  </div>;
+}
+
+createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
