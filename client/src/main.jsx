@@ -7,6 +7,7 @@ import {
   Shirt, Sparkles, SprayCan, Store, UsersRound, UtensilsCrossed, Wallet, Wrench, X
 } from 'lucide-react';
 import './styles.css';
+import { HOME_TUTOR, bdLocations, homeTutorSubjects } from './bdLocations.js';
 
 const people = [
   { name: 'Rafiq Hasan', role: 'Professional Driver', bnRole: 'পেশাদার চালক', years: '8 years', place: 'Dhaka', salary: '৳ 28,000', photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80', initials: 'RH', tone: 'avatar-amber', available: true, createdAt: '2026-11-27', skills: ['Safe driving', 'City routes'] },
@@ -27,6 +28,7 @@ const TWEMOJI = 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/'
 const catIcon = (code) => `${TWEMOJI}${code}.svg`;
 
 const allCategories = [
+  { name: HOME_TUTOR, bn: 'হোম টিউটর', icon: '🏠', image: '', count: '312 profiles' },
   { name: 'Teacher & Education', bn: 'শিক্ষা', icon: '', image: '', count: '342 profiles' },
   { name: 'Graphic Designer & Editor', bn: 'গ্রাফিক ডিজাইনার', icon: '🎨', image: '', count: '298 profiles' },
   { name: 'Driver & Transport', bn: 'চালক', icon: '🚗', image: '', count: '286 profiles' },
@@ -56,9 +58,10 @@ const allCategories = [
   { name: 'Other Jobs & Occupations', bn: 'অন্যান্য', icon: '🧰', image: '', count: '120+ categories' }
 ];
 
-const categoryOptions = allCategories.map(category => category.name);
+const categoryOptions = allCategories.map(category => category.name).filter(name => name !== HOME_TUTOR);
 
 const categoryIcons = {
+  [HOME_TUTOR]: '1f3e0',
   'Teacher & Education': '1f4da',
   'Graphic Designer & Editor': '1f3a8',
   'Driver & Transport': '1f697',
@@ -110,7 +113,8 @@ const copy = {
     heroSalary: 'Salary', heroExperience: 'Experience', heroLocation: 'Location',
     categoriesNav: 'Categories', circularsNav: 'Circulars', demo: 'Preview data',
     allCatsEyebrow: 'EVERY PROFESSION, ONE PLACE', allCatsTitle: 'All categories', allCatsText: 'Browse the professions people list on JobsLagbe. Choose a category to see the candidates behind it.', allCatsSearch: 'Search a category', allCatsCount: 'categories', allCatsEmpty: 'No category matches that search.', catProfiles: 'profiles', home: 'Home', backHome: 'Back to home', catCtaTitle: 'Don’t see your profession?', catCtaText: 'Create a profile, add your CV, and let companies find you directly.', catCtaButton: 'Upload your CV',
-    candidatesEyebrowPage: 'THE WHOLE DIRECTORY', candidatesTitlePage: 'All candidates', candidatesTextPage: 'Search skilled people across Bangladesh. Filter by salary, experience, and location, then open a profile to see the full CV.', candidatesCount: 'candidates', newestFirst: 'Newest first', filterSearch: 'Search a name, skill, or profession', applyFilters: 'Apply filters', resetFilters: 'Reset', previous: 'Previous', next: 'Next', page: 'Page', noCandidates: 'No candidates match these filters. Try a wider salary, experience, or location.'
+    candidatesEyebrowPage: 'THE WHOLE DIRECTORY', candidatesTitlePage: 'All candidates', candidatesTextPage: 'Search skilled people across Bangladesh. Filter by salary, experience, and location, then open a profile to see the full CV.', candidatesCount: 'candidates', newestFirst: 'Newest first', filterSearch: 'Search a name, skill, or profession', applyFilters: 'Apply filters', resetFilters: 'Reset', previous: 'Previous', next: 'Next', page: 'Page', noCandidates: 'No candidates match these filters. Try a wider salary, experience, or location.',
+    htEyebrow: 'HOME TUTOR DIRECTORY', htTitle: 'Find a home tutor', htText: 'Choose your location step by step, then pick the subject you need. We will match tutors near you.', htDivision: 'Division', htDistrict: 'District', htUpazila: 'Upazila / Thana', htSubject: 'Subject', htSelectDivision: 'Select division', htSelectDistrict: 'Select district first', htSelectUpazila: 'Select upazila / thana first', htSelectSubject: 'Select subject', htFind: 'Find tutors', htReset: 'Start over', htAllSelected: 'Your selection', htReady: 'Great! Showing home tutors for this area and subject.', htPickAll: 'Select division, district, upazila/thana and subject to continue.', htResultsNote: 'Demo matches based on your selection.'
   },
   bn: {
     navCandidates: 'প্রার্থী খুঁজুন', navCirculars: 'কোম্পানির সার্কুলার', navHow: 'যেভাবে কাজ করে', login: 'লগ ইন', company: 'কোম্পানির জন্য',
@@ -126,7 +130,8 @@ const copy = {
     heroSalary: 'বেতন', heroExperience: 'অভিজ্ঞতা', heroLocation: 'অবস্থান',
     categoriesNav: 'বিভাগসমূহ', circularsNav: 'সার্কুলার', demo: 'নমুনা তথ্য',
     allCatsEyebrow: 'সব পেশা, এক জায়গায়', allCatsTitle: 'সব বিভাগ', allCatsText: 'JobsLagbe-এ থাকা পেশাগুলো দেখুন। যেকোনো বিভাগ বেছে নিয়ে সংশ্লিষ্ট প্রার্থী দেখুন।', allCatsSearch: 'বিভাগ খুঁজুন', allCatsCount: 'বিভাগ', allCatsEmpty: 'এই অনুসন্ধানে কোনো বিভাগ মেলেনি।', catProfiles: 'প্রোফাইল', home: 'হোম', backHome: 'হোমে ফিরুন', catCtaTitle: 'আপনার পেশা তালিকায় নেই?', catCtaText: 'প্রোফাইল তৈরি করুন, সিভি যোগ করুন, কোম্পানিগুলো আপনাকে খুঁজে পাবে।', catCtaButton: 'সিভি আপলোড করুন',
-    candidatesEyebrowPage: 'সম্পূর্ণ ডিরেক্টরি', candidatesTitlePage: 'সব প্রার্থী', candidatesTextPage: 'বাংলাদেশজুড়ে দক্ষ মানুষ খুঁজুন। বেতন, অভিজ্ঞতা ও অবস্থান দিয়ে ফিল্টার করুন, তারপর সম্পূর্ণ সিভি দেখুন।', candidatesCount: 'প্রার্থী', newestFirst: 'নতুন আগে', filterSearch: 'নাম, দক্ষতা বা পেশা খুঁজুন', applyFilters: 'ফিল্টার করুন', resetFilters: 'রিসেট', previous: 'আগের', next: 'পরের', page: 'পৃষ্ঠা', noCandidates: 'এই ফিল্টারে কোনো প্রার্থী মেলেনি। বেতন, অভিজ্ঞতা বা অবস্থান বদলে দেখুন।'
+    candidatesEyebrowPage: 'সম্পূর্ণ ডিরেক্টরি', candidatesTitlePage: 'সব প্রার্থী', candidatesTextPage: 'বাংলাদেশজুড়ে দক্ষ মানুষ খুঁজুন। বেতন, অভিজ্ঞতা ও অবস্থান দিয়ে ফিল্টার করুন, তারপর সম্পূর্ণ সিভি দেখুন।', candidatesCount: 'প্রার্থী', newestFirst: 'নতুন আগে', filterSearch: 'নাম, দক্ষতা বা পেশা খুঁজুন', applyFilters: 'ফিল্টার করুন', resetFilters: 'রিসেট', previous: 'আগের', next: 'পরের', page: 'পৃষ্ঠা', noCandidates: 'এই ফিল্টারে কোনো প্রার্থী মেলেনি। বেতন, অভিজ্ঞতা বা অবস্থান বদলে দেখুন।',
+    htEyebrow: 'হোম টিউটর ডিরেক্টরি', htTitle: 'হোম টিউটর খুঁজুন', htText: 'ধাপে ধাপে আপনার এলাকা বেছে নিন, তারপর প্রয়োজনীয় বিষয়টি নির্বাচন করুন। আপনার কাছের টিউটর খুঁজে দেব।', htDivision: 'বিভাগ', htDistrict: 'জেলা', htUpazila: 'উপজেলা / থানা', htSubject: 'বিষয়', htSelectDivision: 'বিভাগ নির্বাচন করুন', htSelectDistrict: 'প্রথমে জেলা নির্বাচন করুন', htSelectUpazila: 'প্রথমে উপজেলা / থানা নির্বাচন করুন', htSelectSubject: 'বিষয় নির্বাচন করুন', htFind: 'টিউটর খুঁজুন', htReset: 'আবার শুরু', htAllSelected: 'আপনার নির্বাচন', htReady: 'চমৎকার! এই এলাকা ও বিষয়ের হোম টিউটর দেখানো হচ্ছে।', htPickAll: 'চালিয়ে যেতে বিভাগ, জেলা, উপজেলা/থানা ও বিষয় নির্বাচন করুন।', htResultsNote: 'আপনার নির্বাচনের ভিত্তিতে নমুনা ফলাফল।'
   }
 };
 
@@ -328,18 +333,6 @@ function HomePage({ t, language, query, setQuery, salary, setSalary, experience,
     { name: 'YouTube', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/youtube.svg' },
     { name: 'Discord', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/discord.svg' },
   ];
-  const [circularQuery, setCircularQuery] = useState('');
-  const [circularType, setCircularType] = useState('');
-  const [circularLocation, setCircularLocation] = useState('');
-
-  const circularOptions = [...new Set([...circulars.map(item => item.role), ...circulars.map(item => item.company), 'Driver', 'Chef', 'Teacher', 'Sales', 'Delivery Rider', 'Security Guard', 'Electrician', 'Garment Worker'])];
-  const visibleCirculars = circulars.filter(item => {
-    const q = circularQuery.trim().toLowerCase();
-    const matchesQuery = !q || `${item.role} ${item.company} ${item.sector}`.toLowerCase().includes(q);
-    const matchesType = !circularType || item.type === circularType;
-    const matchesLocation = !circularLocation || item.location.includes(circularLocation);
-    return matchesQuery && matchesType && matchesLocation;
-  });
 
   const row = (logos, dir, key) => (
     <div className={`logo-marquee ${dir}`} key={key} aria-hidden="true">
@@ -411,7 +404,10 @@ function HomePage({ t, language, query, setQuery, salary, setSalary, experience,
 
     <section className="category-section" id="categories">
       <div className="section-shell"><div className="section-heading"><div><span className="section-kicker">{t.categoriesEyebrow}</span><h2>{t.categoriesTitle}</h2></div></div>
-        <div className="cat-tile-grid">{allCategories.map((category, i) => <a href="#candidates" onClick={() => { setQuery(category.name.split(' ')[0]); setSearched(true); }} className={`cat-tile ${i < 6 ? 'cat-tile-lg' : ''}`} key={category.name}><span className="cat-tile-icon"><img src={iconFor(category.name)} alt="" loading="lazy" /></span><span className="cat-tile-text"><span className="cat-tile-name">{language === 'bn' ? category.bn : category.name}</span><span className="cat-tile-count">{category.count}</span></span>{i < 6 && <span className="cat-tile-go" aria-hidden="true"><ArrowUpRight size={15} /></span>}</a>)}</div>
+        <div className="cat-tile-grid">{allCategories.map((category, i) => {
+          const isTutor = category.name === HOME_TUTOR;
+          return <a href={isTutor ? '#/home-tutor' : '#candidates'} onClick={() => { if (!isTutor) { setQuery(category.name.split(' ')[0]); setSearched(true); } }} className={`cat-tile ${i < 6 ? 'cat-tile-lg' : ''}`} key={category.name}><span className="cat-tile-icon"><img src={iconFor(category.name)} alt="" loading="lazy" /></span><span className="cat-tile-text"><span className="cat-tile-name">{language === 'bn' ? category.bn : category.name}</span><span className="cat-tile-count">{category.count}</span></span>{i < 6 && <span className="cat-tile-go" aria-hidden="true"><ArrowUpRight size={15} /></span>}</a>;
+        })}</div>
       </div>
     </section>
 
@@ -457,37 +453,9 @@ function HomePage({ t, language, query, setQuery, salary, setSalary, experience,
         <div className="circular-search-block">
           <div className="circular-search-intro">
             <span className="circular-search-kicker">FIND A CIRCULAR</span>
-            <p>Search open roles by profession, company, job type, or location.</p>
+            <p>Pick a category. For Home Tutor, also choose division, district, thana and subject.</p>
           </div>
-          <form className="circular-search" onSubmit={event => event.preventDefault()} role="search">
-            <SearchField value={circularQuery} onChange={setCircularQuery} placeholder="Search role or company" label="Search circulars" options={circularOptions} />
-            <span className="search-divider" aria-hidden="true"></span>
-            <SelectMenu label="Job type" value={circularType} onChange={setCircularType} icon={<BriefcaseBusiness size={18} />} options={[{ value: '', label: 'Job type' }, { value: 'Full-time', label: 'Full-time' }, { value: 'Part-time', label: 'Part-time' }, { value: 'Shift-based', label: 'Shift-based' }]} />
-            <span className="search-divider" aria-hidden="true"></span>
-            <SelectMenu label="Location" value={circularLocation} onChange={setCircularLocation} icon={<MapPin size={18} />} options={[{ value: '', label: 'Location' }, { value: 'Dhaka', label: 'Dhaka' }, { value: 'Chattogram', label: 'Chattogram' }]} />
-            <button type="submit" className="circular-search-submit"><Search size={17} aria-hidden="true" /> Search circulars</button>
-          </form>
-          <p className="circular-search-count" aria-live="polite">{visibleCirculars.length} open circular{visibleCirculars.length === 1 ? '' : 's'} · newest first</p>
-        </div>
-        {visibleCirculars.length === 0 && <p className="circular-empty">No circular matches that search. Try another role, job type, or location.</p>}
-        <div className="circular-grid">
-          {visibleCirculars.map(item => <article className={`circular-card ${item.featured ? 'is-featured' : ''}`} key={item.company}>
-            <div className="circular-card-head">
-              <div className={`circular-logo ${item.tone}`}><img src={item.logo} alt="" loading="lazy" /></div>
-              <span className="circular-badge">{item.featured ? 'Featured' : item.sector}</span>
-            </div>
-            <p className="circular-company">{item.company}</p>
-            <h3 className="circular-role">{item.role}</h3>
-            <div className="circular-tags">
-              <span><MapPin size={14} /> {item.location}</span>
-              <span><BriefcaseBusiness size={14} /> {item.type}</span>
-              <span><Wallet size={14} /> {item.salary}</span>
-            </div>
-            <div className="circular-card-foot">
-              <span className="circular-posted"><Clock3 size={14} /> {item.posted}</span>
-              <a className="circular-view" href="#circular-packages">View circular <ArrowUpRight size={15} /></a>
-            </div>
-          </article>)}
+          <CategorySearch t={t} language={language} mode="circular" onAction={onAction} />
         </div>
         <div className="package-note" id="circular-packages"><div><span className="package-mark"><Megaphone size={18} /></span><span><b>Post your next circular</b><small>Reach active candidates across Bangladesh. Live for 30 days.</small></span></div><span className="package-price"><b>৳100</b> Standard <span className="package-divider">/</span> <b>৳500</b> <span className="featured-word">Top / Featured</span></span><button className="button button-dark" onClick={() => onAction('Company registration will be available when accounts are connected.')}>Add a circular <ArrowRight size={16} /></button></div>
       </div>
@@ -529,7 +497,7 @@ function CategoriesPage({ t, language, search, setSearch, uploadCv }) {
     <section className="directory-section" aria-label="Category directory">
       <div className="section-shell">
         <div className="directory-top"><span><b>{list.length}</b> {t.allCatsCount}</span><a href="#/" className="underlined-link"><ArrowLeft size={15} /> {t.backHome}</a></div>
-        {list.length ? <div className="directory-grid">{list.map(({ name, bn, count, Icon }) => <a className="directory-card" key={name} href={`#/candidates?q=${encodeURIComponent(name.split(' ')[0])}`}><span className="directory-icon" aria-hidden="true"><Icon size={22} /></span><span className="directory-copy"><b>{language === 'bn' ? bn : name}</b><small>{count} {t.catProfiles}</small></span><ArrowUpRight className="directory-arrow" size={17} /></a>)}</div> : <div className="empty-state"><Search size={24} /><strong>{t.allCatsEmpty}</strong><button className="text-action" onClick={() => setSearch('')}>{language === 'bn' ? 'অনুসন্ধান মুছুন' : 'Clear search'} <X size={15} /></button></div>}
+        {list.length ? <div className="directory-grid">{list.map(({ name, bn, count }) => <a className="directory-card" key={name} href={name === HOME_TUTOR ? '#/home-tutor' : `#/candidates?q=${encodeURIComponent(name.split(' ')[0])}`}><span className="directory-icon" aria-hidden="true">{name === HOME_TUTOR ? <GraduationCap size={22} /> : <BriefcaseBusiness size={22} />}</span><span className="directory-copy"><b>{language === 'bn' ? bn : name}</b><small>{count} {t.catProfiles}</small></span><ArrowUpRight className="directory-arrow" size={17} /></a>)}</div> : <div className="empty-state"><Search size={24} /><strong>{t.allCatsEmpty}</strong><button className="text-action" onClick={() => setSearch('')}>{language === 'bn' ? 'অনুসন্ধান মুছুন' : 'Clear search'} <X size={15} /></button></div>}
       </div>
     </section>
 
@@ -540,42 +508,6 @@ function CategoriesPage({ t, language, search, setSearch, uploadCv }) {
 const PER_PAGE = 6;
 
 function CandidatesPage({ t, language, initialQuery, filterKey, onProfile, uploadCv }) {
-  const [search, setSearch] = useState(initialQuery || '');
-  const [salary, setSalary] = useState('');
-  const [experience, setExperience] = useState('');
-  const [location, setLocation] = useState('');
-  const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    setSearch(initialQuery || '');
-    setPage(1);
-  }, [filterKey, initialQuery]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [search, salary, experience, location]);
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return people
-      .filter(person => {
-        const matchesQuery = !q || `${person.name} ${person.role} ${person.bnRole} ${person.skills.join(' ')}`.toLowerCase().includes(q);
-        const years = Number.parseInt(person.years, 10);
-        const matchesExperience = !experience || (experience === '0-2' ? years <= 2 : experience === '3-5' ? years >= 3 && years <= 5 : years >= 6);
-        const amount = Number(person.salary.replace(/[^0-9]/g, ''));
-        const matchesSalary = !salary || (salary === '0-30' ? amount <= 30000 : salary === '30-50' ? amount > 30000 && amount <= 50000 : amount > 50000);
-        const matchesLocation = !location || person.place === location;
-        return matchesQuery && matchesExperience && matchesSalary && matchesLocation;
-      })
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  }, [search, salary, experience, location]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
-  const currentPage = Math.min(page, totalPages);
-  const shown = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
-  const hasFilters = Boolean(search || salary || experience || location);
-  const reset = () => { setSearch(''); setSalary(''); setExperience(''); setLocation(''); };
-
   return <main id="main" tabIndex="-1">
     <section className="page-hero" aria-labelledby="candidates-title">
       <div className="section-shell">
@@ -583,32 +515,204 @@ function CandidatesPage({ t, language, initialQuery, filterKey, onProfile, uploa
         <span className="section-kicker">{t.candidatesEyebrowPage}</span>
         <h1 id="candidates-title">{t.candidatesTitlePage}</h1>
         <p className="page-hero-text">{t.candidatesTextPage}</p>
-        <label className="category-search"><Search size={19} /><span className="sr-only">{t.filterSearch}</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder={t.filterSearch} /></label>
       </div>
     </section>
 
     <section className="directory-section" aria-label="Candidate directory">
       <div className="section-shell">
-        <div className="candidate-filter-bar">
-          <SelectMenu label={t.experienceFilter} value={experience} onChange={setExperience} icon={<BriefcaseBusiness size={17} />} options={[{ value: '', label: t.anyExperience }, { value: '0-2', label: '0–2 years' }, { value: '3-5', label: '3–5 years' }, { value: '6+', label: '6+ years' }]} />
-          <SelectMenu label={t.salary} value={salary} onChange={setSalary} icon={<Wallet size={17} />} options={[{ value: '', label: t.anySalary }, { value: '0-30', label: '৳0–30k' }, { value: '30-50', label: '৳30–50k' }, { value: '50+', label: '৳50k+' }]} />
-          <SelectMenu label={t.locationFilter} value={location} onChange={setLocation} icon={<MapPin size={17} />} options={[{ value: '', label: t.anyLocation }, { value: 'Dhaka', label: 'Dhaka' }, { value: 'Chattogram', label: 'Chattogram' }]} />
-          <button className="filter-reset" onClick={reset} disabled={!hasFilters}>{t.resetFilters} <X size={14} /></button>
-        </div>
-
-        <div className="directory-top"><span><b>{filtered.length}</b> {t.candidatesCount}</span><span className="sort-label"><ArrowDown size={14} /> {t.newestFirst}</span></div>
-
-        {shown.length
-          ? <div className="candidate-grid">{shown.map(person => <CandidateCard key={person.name} person={person} t={t} onProfile={onProfile} />)}</div>
-          : <div className="empty-state"><Search size={24} /><strong>{t.noCandidates}</strong><button className="text-action" onClick={reset}>{language === 'bn' ? 'ফিল্টার মুছুন' : 'Clear filters'} <X size={15} /></button></div>}
-
-        {totalPages > 1 && <nav className="pagination" aria-label="Pagination">
-          <button className="page-step" onClick={() => setPage(currentPage - 1)} disabled={currentPage === 1}><ArrowLeft size={16} /> {t.previous}</button>
-          <div className="page-numbers">{Array.from({ length: totalPages }, (_, index) => index + 1).map(number => <button key={number} className={`page-number ${number === currentPage ? 'is-current' : ''}`} aria-current={number === currentPage ? 'page' : undefined} onClick={() => setPage(number)}>{number}</button>)}</div>
-          <button className="page-step" onClick={() => setPage(currentPage + 1)} disabled={currentPage === totalPages}>{t.next} <ArrowRight size={16} /></button>
-        </nav>}
-
+        <CategorySearch t={t} language={language} mode="people" defaultCategory={initialQuery || ''} onProfile={onProfile} />
         <div className="candidate-page-cta"><p>{t.catCtaTitle}</p><button className="button button-primary" onClick={uploadCv}>{t.catCtaButton} <ArrowRight size={17} /></button></div>
+      </div>
+    </section>
+  </main>;
+}
+
+function subjectLabelOf(value, language) {
+  const found = homeTutorSubjects.find(item => item.en === value || item.bn === value);
+  return found ? (language === 'bn' ? found.bn : found.en) : value;
+}
+
+const TYPE_OPTIONS = [
+  { value: '', label: 'Type' },
+  { value: 'Full-time', label: 'Full-time' },
+  { value: 'Part-time', label: 'Part-time' },
+  { value: 'Shift-based', label: 'Shift-based' }
+];
+const LOCATION_OPTIONS = [
+  { value: '', label: 'Location' },
+  { value: 'Dhaka', label: 'Dhaka' },
+  { value: 'Chattogram', label: 'Chattogram' },
+  { value: 'Gazipur', label: 'Gazipur' }
+];
+
+function CategorySearch({ t, language, mode = 'people', defaultCategory = '', onProfile, onAction }) {
+  const [category, setCategory] = useState(defaultCategory);
+  const [type, setType] = useState('');
+  const [loc, setLoc] = useState('');
+  const [division, setDivision] = useState('');
+  const [district, setDistrict] = useState('');
+  const [upazila, setUpazila] = useState('');
+  const [subject, setSubject] = useState('');
+
+  const isTutor = category === HOME_TUTOR;
+  const divisions = Object.keys(bdLocations);
+  const districts = division ? Object.keys(bdLocations[division]) : [];
+  const upazilas = division && district ? bdLocations[division][district] || [] : [];
+  const subjects = homeTutorSubjects.map(item => (language === 'bn' ? item.bn : item.en));
+  const subjectLabel = (value) => subjectLabelOf(value, language);
+  const resultsId = mode === 'circular' ? 'cs-circular-results' : 'cs-people-results';
+
+  const setDivisionSafe = (value) => { setDivision(value); setDistrict(''); setUpazila(''); };
+  const setDistrictSafe = (value) => { setDistrict(value); setUpazila(''); };
+  const reset = () => { setCategory(''); setType(''); setLoc(''); setDivision(''); setDistrict(''); setUpazila(''); setSubject(''); };
+
+  const tutorReady = isTutor && division && district && upazila && subject;
+  const genericReady = !isTutor && category;
+  const complete = isTutor ? tutorReady : genericReady;
+
+  // People results
+  const peopleResults = useMemo(() => {
+    if (mode !== 'people' || !complete) return [];
+    if (isTutor) {
+      const role = `${subjectLabel(subject)} Home Tutor`;
+      return people.slice(0, 4).map((base, i) => ({ ...base, role, bnRole: `${subjectLabel(subject)} হোম টিউটর`, place: upazila, skills: [subjectLabel(subject), 'Home visit', division] }).filter((_, i) => i < 4));
+    }
+    const key = category.split(' ')[0].toLowerCase();
+    return people.filter(person => {
+      const matchCat = `${person.role} ${person.bnRole} ${person.skills.join(' ')}`.toLowerCase().includes(key);
+      const matchLoc = !loc || person.place === loc;
+      const years = Number.parseInt(person.years, 10);
+      const matchType = !type || (type === 'Part-time' ? years <= 3 : true);
+      return matchCat && matchLoc && matchType;
+    });
+  }, [mode, complete, isTutor, subject, upazila, division, category, loc, type, language]);
+
+  // Circular results
+  const circularResults = useMemo(() => {
+    if (mode !== 'circular' || !complete) return [];
+    if (isTutor) {
+      return circulars.slice(0, 3).map((item, i) => ({ ...item, role: `${subjectLabel(subject)} Home Tutor`, location: `${upazila}, ${district}`, sector: HOME_TUTOR, subject: subjectLabel(subject) }));
+    }
+    const key = category.split(' ')[0].toLowerCase();
+    return circulars.filter(item => {
+      const matchCat = `${item.sector} ${item.role}`.toLowerCase().includes(key);
+      const matchType = !type || item.type === type;
+      const matchLoc = !loc || item.location.includes(loc);
+      return matchCat && matchType && matchLoc;
+    });
+  }, [mode, complete, isTutor, subject, upazila, district, category, loc, type, language]);
+
+  const pick = (label, value, options, onChange, icon, disabledLabel) => (
+    <SelectMenu
+      label={label}
+      value={value}
+      onChange={onChange}
+      icon={icon}
+      options={[{ value: '', label: options.length ? label : disabledLabel }, ...options.map(option => ({ value: option, label: option }))]}
+    />
+  );
+
+  return <>
+    <div className="ht-filter-card">
+      <div className={`ht-steps ${isTutor ? 'is-tutor' : ''}`}>
+        <div className="ht-step">
+          <span className="ht-step-index">1</span>
+          <span className="ht-step-label">{language === 'bn' ? 'ক্যাটাগরি' : 'Category'}</span>
+          <SelectMenu label="Category" value={category} onChange={(value) => { setCategory(value); }} icon={<BriefcaseBusiness size={17} />} options={[{ value: '', label: language === 'bn' ? 'ক্যাটাগরি' : 'Category' }, ...allCategories.map(c => ({ value: c.name, label: language === 'bn' ? c.bn : c.name }))]} />
+        </div>
+        {isTutor ? <>
+          <div className="ht-step">
+            <span className="ht-step-index">2</span>
+            <span className="ht-step-label">{t.htDivision}</span>
+            {pick(t.htDivision, division, divisions, setDivisionSafe, <MapPin size={17} />, t.htSelectDivision)}
+          </div>
+          <div className={`ht-step ${!division ? 'is-disabled' : ''}`}>
+            <span className="ht-step-index">3</span>
+            <span className="ht-step-label">{t.htDistrict}</span>
+            {pick(t.htDistrict, district, districts, setDistrictSafe, <MapPin size={17} />, t.htSelectDistrict)}
+          </div>
+          <div className={`ht-step ${!district ? 'is-disabled' : ''}`}>
+            <span className="ht-step-index">4</span>
+            <span className="ht-step-label">{t.htUpazila}</span>
+            {pick(t.htUpazila, upazila, upazilas, setUpazila, <MapPin size={17} />, t.htSelectUpazila)}
+          </div>
+          <div className="ht-step">
+            <span className="ht-step-index">5</span>
+            <span className="ht-step-label">{t.htSubject}</span>
+            {pick(t.htSubject, subject, subjects, setSubject, <GraduationCap size={17} />, t.htSelectSubject)}
+          </div>
+        </> : <>
+          <div className="ht-step">
+            <span className="ht-step-index">2</span>
+            <span className="ht-step-label">{language === 'bn' ? 'ধরন' : 'Type'}</span>
+            <SelectMenu label="Type" value={type} onChange={setType} icon={<Clock3 size={17} />} options={TYPE_OPTIONS} />
+          </div>
+          <div className="ht-step">
+            <span className="ht-step-index">3</span>
+            <span className="ht-step-label">{language === 'bn' ? 'লোকেশন' : 'Location'}</span>
+            <SelectMenu label="Location" value={loc} onChange={setLoc} icon={<MapPin size={17} />} options={LOCATION_OPTIONS} />
+          </div>
+        </>}
+      </div>
+      <div className="ht-actions">
+        <button className="button button-dark" disabled={!complete} onClick={() => document.getElementById(resultsId)?.scrollIntoView({ behavior: 'smooth' })}>{language === 'bn' ? 'খুঁজুন' : 'Search'} <ArrowRight size={16} /></button>
+        <button className="filter-reset" onClick={reset} disabled={!category && !type && !loc && !division && !district && !upazila && !subject}>{t.htReset} <X size={14} /></button>
+      </div>
+      {complete && <div className="ht-summary">
+        <span className="ht-summary-kicker">{t.htAllSelected}</span>
+        {isTutor
+          ? <><span className="ht-chip"><MapPin size={14} /> {division} · {district} · {upazila}</span><span className="ht-chip"><GraduationCap size={14} /> {subjectLabel(subject)}</span></>
+          : <><span className="ht-chip"><BriefcaseBusiness size={14} /> {language === 'bn' ? allCategories.find(c => c.name === category)?.bn : category}</span>{type && <span className="ht-chip">{type}</span>}{loc && <span className="ht-chip"><MapPin size={14} /> {loc}</span>}</>}
+      </div>}
+    </div>
+
+    <div className="ht-results" id={resultsId}>
+      {!complete
+        ? <div className="empty-state"><Search size={24} /><strong>{isTutor ? t.htPickAll : (language === 'bn' ? 'ফলাফল দেখতে ক্যাটাগরি নির্বাচন করুন।' : 'Select a category to see results.')}</strong></div>
+        : mode === 'circular'
+          ? (circularResults.length
+            ? <><div className="directory-top"><span><b>{circularResults.length}</b> {language === 'bn' ? 'টি সার্কুলার' : 'circulars'}</span><span className="sort-label">{t.htResultsNote}</span></div>
+              <div className="circular-grid">{circularResults.map((item, i) => <article className={`circular-card ${i === 0 ? 'is-featured' : ''}`} key={item.company + i}>
+                <div className="circular-card-head">
+                  <div className={`circular-logo ${item.tone}`}><img src={item.logo} alt="" loading="lazy" /></div>
+                  <span className="circular-badge">{i === 0 ? (language === 'bn' ? 'ফিচার্ড' : 'Featured') : item.sector}</span>
+                </div>
+                <p className="circular-company">{item.company}</p>
+                <h3 className="circular-role">{item.role}</h3>
+                <div className="circular-tags">
+                  <span><MapPin size={14} /> {item.location}</span>
+                  <span>{isTutor ? <GraduationCap size={14} /> : <BriefcaseBusiness size={14} />} {isTutor ? item.subject : item.type}</span>
+                  <span><Wallet size={14} /> {item.salary}</span>
+                </div>
+                <div className="circular-card-foot">
+                  <span className="circular-posted"><Clock3 size={14} /> {item.posted}</span>
+                  <a className="circular-view" href="#circular-packages">{language === 'bn' ? 'সার্কুলার দেখুন' : 'View circular'} <ArrowUpRight size={15} /></a>
+                </div>
+              </article>)}</div></>
+            : <div className="empty-state"><Search size={24} /><strong>{language === 'bn' ? 'কোনো সার্কুলার মেলেনি।' : 'No circulars match this selection.'}</strong></div>)
+          : (peopleResults.length
+            ? <><div className="directory-top"><span><b>{peopleResults.length}</b> {language === 'bn' ? 'টি প্রোফাইল' : 'profiles'}</span><span className="sort-label">{t.htResultsNote}</span></div>
+              <div className="candidate-grid">{peopleResults.map(person => <CandidateCard key={person.name + (person.place || '')} person={person} t={t} onProfile={onProfile} />)}</div></>
+            : <div className="empty-state"><Search size={24} /><strong>{language === 'bn' ? 'কোনো প্রোফাইল মেলেনি।' : 'No profiles match this selection.'}</strong></div>)}
+    </div>
+  </>;
+}
+
+function HomeTutorPage({ t, language, onAction }) {
+  return <main id="main" tabIndex="-1">
+    <section className="page-hero" aria-labelledby="ht-title">
+      <div className="section-shell">
+        <nav className="breadcrumb" aria-label="Breadcrumb"><a href="#/">{t.home}</a><span aria-hidden="true">/</span><span aria-current="page">{language === 'bn' ? allCategories[0].bn : HOME_TUTOR}</span></nav>
+        <span className="section-kicker">{t.htEyebrow}</span>
+        <h1 id="ht-title">{t.htTitle}</h1>
+        <p className="page-hero-text">{t.htText}</p>
+      </div>
+    </section>
+
+    <section className="directory-section" aria-label="Home tutor filters">
+      <div className="section-shell">
+        <CategorySearch t={t} language={language} mode="people" defaultCategory={HOME_TUTOR} onProfile={() => onAction('Sign in to continue to the full tutor profile.')} />
+        <div className="candidate-page-cta"><p>{t.catCtaTitle}</p><button className="button button-primary" onClick={() => onAction('Employee registration will be available when accounts are connected.')}>{t.catCtaButton} <ArrowRight size={17} /></button></div>
       </div>
     </section>
   </main>;
@@ -669,7 +773,8 @@ function App() {
   const skipToMain = (event) => { event.preventDefault(); document.getElementById('main')?.focus(); };
   const isCategories = hash.startsWith('#/categories');
   const isCandidates = hash.startsWith('#/candidates');
-  const page = isCandidates ? 'candidates' : isCategories ? 'categories' : 'home';
+  const isHomeTutor = hash.startsWith('#/home-tutor');
+  const page = isHomeTutor ? 'home-tutor' : isCandidates ? 'candidates' : isCategories ? 'categories' : 'home';
   const hashQuery = (() => {
     const queryIndex = hash.indexOf('?');
     return queryIndex === -1 ? '' : new URLSearchParams(hash.slice(queryIndex + 1)).get('q') || '';
@@ -679,7 +784,9 @@ function App() {
   return <div className="site" id="top">
     <a className="skip-link" href="#main" onClick={skipToMain}>Skip to content</a>
     <SiteHeader t={t} language={language} setLanguage={setLanguage} page={page} onAction={action} />
-    {isCandidates
+    {isHomeTutor
+      ? <HomeTutorPage t={t} language={language} onAction={action} />
+      : isCandidates
       ? <CandidatesPage t={t} language={language} initialQuery={hashQuery} filterKey={hash} onProfile={setProfile} uploadCv={uploadCv} />
       : isCategories
         ? <CategoriesPage t={t} language={language} search={categorySearch} setSearch={setCategorySearch} uploadCv={uploadCv} />
