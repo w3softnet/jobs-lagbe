@@ -8,6 +8,7 @@ import {
   Shirt, SlidersHorizontal, Sparkles, SprayCan, Store, UsersRound, UtensilsCrossed, Wallet, Wrench, X
 } from 'lucide-react';
 import './styles.css';
+import AdminPanel from './admin.jsx';
 import { HOME_TUTOR, bdLocations, homeTutorSubjects } from './bdLocations.js';
 
 const people = [
@@ -270,7 +271,7 @@ function SiteHeader({ t, language, setLanguage, page, onAction, onLogin }) {
 
 function SiteFooter({ t, language, setLanguage, page, onAction, uploadCv }) {
   const link = (hash) => (page === 'home' ? hash : '#/');
-  return <footer className="site-footer"><div className="footer-main"><div className="footer-brand"><div className="footer-lockup"><img className="brand-mark" src="/assets/jobs-lagbe-mark.jpeg" alt="" aria-hidden="true" /><Logo footer /></div><p>{t.footerText}</p><span className="footer-location"><MapPin size={14} /> Bangladesh</span></div><div className="footer-column"><strong>{t.footerMenu}</strong><a href={link('#about')}>{t.footerAbout}</a><a href={link('#contact')}>{t.footerContact}</a><a href="#/privacy">{t.footerPrivacy}</a><a href="#/terms">{t.footerTerms}</a></div><div className="footer-column footer-contact"><strong>{t.footerReach}</strong><a href="mailto:jobslagbebd@gmail.com"><Mail size={15} /> jobslagbebd@gmail.com</a><a href="tel:+8801343662222"><Phone size={15} /> 01343662222</a><a href="https://wa.me/8801343662222" target="_blank" rel="noopener noreferrer"><MessageCircle size={15} /> {t.footerWhatsApp}</a><div className="footer-social"><a href="https://www.facebook.com/share/1F2kRoHAoS/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook size={16} /></a><a href="https://www.instagram.com/jobslagbe?cnvx=MTNiZ2tzZmFvOXF1NQ==" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={16} /></a><a href="https://www.linkedin.com/company/jobslagbe/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={16} /></a></div></div><div className="footer-locale"><button onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}>{language === 'en' ? 'বাংলা' : 'English'} <ChevronDown size={14} /></button></div></div><div className="footer-bottom"><span>© 2027 <a href="https://jobslagbe.com" target="_blank" rel="noopener noreferrer">Jobs Lagbe</a> All Rights Reserved. Founded by <a href="#/about">Waseq Emam</a>. | Design &amp; develop by <a href="https://w3softnet.com" target="_blank" rel="noopener noreferrer">W3 SOFT NET</a></span></div></footer>;
+  return <footer className="site-footer"><div className="footer-main"><div className="footer-brand"><div className="footer-lockup"><img className="brand-mark" src="/assets/jobs-lagbe-mark.jpeg" alt="" aria-hidden="true" /><Logo footer /></div><p>{t.footerText}</p><span className="footer-location"><MapPin size={14} /> Bangladesh</span></div><div className="footer-column"><strong>{t.footerMenu}</strong><a href={link('#about')}>{t.footerAbout}</a><a href={link('#contact')}>{t.footerContact}</a><a href="#/privacy">{t.footerPrivacy}</a><a href="#/terms">{t.footerTerms}</a></div><div className="footer-column footer-contact"><strong>{t.footerReach}</strong><a href="mailto:jobslagbebd@gmail.com"><Mail size={15} /> jobslagbebd@gmail.com</a><a href="tel:+8801343662222"><Phone size={15} /> 01343662222</a><a href="https://wa.me/8801343662222" target="_blank" rel="noopener noreferrer"><MessageCircle size={15} /> {t.footerWhatsApp}</a><div className="footer-social"><a href="https://www.facebook.com/share/1F2kRoHAoS/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook size={16} /></a><a href="https://www.instagram.com/jobslagbe?cnvx=MTNiZ2tzZmFvOXF1NQ==" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={16} /></a><a href="https://www.linkedin.com/company/jobslagbe/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={16} /></a></div></div><div className="footer-locale"><button onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}>{language === 'en' ? 'বাংলা' : 'English'} <ChevronDown size={14} /></button></div></div><div className="footer-bottom"><span>© 2027 <a href="https://jobslagbe.com" target="_blank" rel="noopener noreferrer">Jobs Lagbe</a> All Rights Reserved. Founded by <a href="#/about">Waseq Emam</a>. | Design &amp; develop by <a href="https://w3softnet.com" target="_blank" rel="noopener noreferrer">W3 SOFT NET</a> · <a href="#/admin">Admin</a></span></div></footer>;
 }
 
 function FloatingBar({ t, onAction, uploadCv }) {
@@ -1045,6 +1046,8 @@ function App() {
     return queryIndex === -1 ? '' : new URLSearchParams(hash.slice(queryIndex + 1)).get('q') || '';
   })();
   const homePeople = searched ? visiblePeople : visiblePeople.slice(0, 12);
+
+  if (hash.startsWith('#/admin')) return <AdminPanel />;
 
   return <div className="site" id="top">
     <a className="skip-link" href="#main" onClick={skipToMain}>Skip to content</a>
