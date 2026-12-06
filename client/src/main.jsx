@@ -5,7 +5,7 @@ import {
   Car, Check, ChefHat, ChevronDown, Clock3, Eye, FileText, GraduationCap, HardHat, HeartPulse,
   Keyboard, MapPin, Megaphone, Menu, Package, Palette, Scissors, Search, ShieldCheck,
   Mail, Phone, Facebook, Instagram, Linkedin, MessageCircle,
-  Shirt, Sparkles, SprayCan, Store, UsersRound, UtensilsCrossed, Wallet, Wrench, X
+  Shirt, SlidersHorizontal, Sparkles, SprayCan, Store, UsersRound, UtensilsCrossed, Wallet, Wrench, X
 } from 'lucide-react';
 import './styles.css';
 import { HOME_TUTOR, bdLocations, homeTutorSubjects } from './bdLocations.js';
@@ -247,7 +247,7 @@ function SelectMenu({ label, value, options, onChange, icon }) {
   </div>;
 }
 
-function SiteHeader({ t, language, setLanguage, page, onAction }) {
+function SiteHeader({ t, language, setLanguage, page, onAction, onLogin }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const link = (hash) => (page === 'home' ? hash : '#/');
   return <header className="site-header">
@@ -261,7 +261,7 @@ function SiteHeader({ t, language, setLanguage, page, onAction }) {
       </nav>
       <div className="nav-actions">
         <button className="language-toggle" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')} aria-label="Switch language">{language === 'en' ? 'বাংলা' : 'English'} <ChevronDown size={14} /></button>
-        <button className="login-link" onClick={() => onAction('Log in will be available when accounts are connected.')}>{t.login}</button>
+        <button className="login-link" onClick={onLogin}>{t.login}</button>
         <button className="button button-small button-outline" onClick={() => onAction('Company registration will be available when accounts are connected.')}>{t.company}</button>
       </div>
     </div>
@@ -529,6 +529,134 @@ function CategoriesPage({ t, language, search, setSearch, uploadCv }) {
 }
 
 const PER_PAGE = 6;
+const MAX_SALARY = 150000;
+
+const EXPERIENCE_LEVELS = [
+  { key: 'fresher', label: 'Fresher', bn: 'ফ্রেশার', test: (y) => y <= 1 },
+  { key: '1-3', label: '1-3 years', bn: '১-৩ বছর', test: (y) => y >= 1 && y <= 3 },
+  { key: '3-5', label: '3-5 years', bn: '৩-৫ বছর', test: (y) => y >= 3 && y <= 5 },
+  { key: '5+', label: '5+ years', bn: '৫+ বছর', test: (y) => y >= 5 }
+];
+
+const divisionOfPlace = (place) => Object.keys(bdLocations).find(division => Object.keys(bdLocations[division]).includes(place)) || place;
+
+function CandidateFilters({ t, language, initialQuery, onProfile, onCategoryChange }) {
+  const [q, setQ] = useState('');
+  const [salaryMin, setSalaryMin] = useState(0);
+  const [salaryMax, setSalaryMax] = useState(MAX_SALARY);
+  const [levels, setLevels] = useState([]);
+  const [locations, setLocations] = useState([]);
+  const [division, setDivision] = useState('');
+  const [district, setDistrict] = useState('');
+  const [upazila, setUpazila] = useState('');
+  const [subject, setSubject] = useState('');
+  const [applied, setApplied] = useState({ q: '', salaryMin: 0, salaryMax: MAX_SALARY, levels: [], locations: [], division: '', district: '', upazila: '', subject: '' });
+  const [page, setPage] = useState(0);
+  const [openTutor, setOpenTutor] = useState(initialQuery === HOME_TUTOR);
+
+  const isTutor = openTutor;
+  const divisions = Object.keys(bdLocations);
+  const districts = division ? Object.keys(bdLocations[division]) : [];
+  const upazilas = division && district ? bdLocations[division][district] || [] : [];
+  const subjects = homeTutorSubjects.map(item => (language === 'bn' ? item.bn : item.en));
+
+  const toggle = (list, setList, value) => setList(list.includes(value) ? list.filter(v => v !== value) : [...list, value]);
+
+  const apply = () => {
+    setApplied({ q, salaryMin, salaryMax, levels, locations, division: isTutor ? division : '', district: isTutor ? district : '', upazila: isTutor ? upazila : '', subject: isTutor ? subject : '' });
+    setPage(0);
+    onCategoryChange?.(isTutor ? HOME_TUTOR : '');
+    document.getElementById('candidate-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const clearAll = () => {
+    setQ(''); setSalaryMin(0); setSalaryMax(MAX_SALARY); setLevels([]); setLocations([]);
+    setDivision(''); setDistrict(''); setUpazila(''); setSubject(''); setOpenTutor(false);
+    setApplied({ q: '', salaryMin: 0, salaryMax: MAX_SALARY, levels: [], locations: [], division: '', district: '', upazila: '', subject: '' });
+    setPage(0);
+    onCategoryChange?.('');
+  };
+
+  const results = useMemo(() => {
+    const query = applied.q.trim().toLowerCase();
+    if (applied.subject && applied.upazila) {
+      const subjectLabel = subjectLabelOf(applied.subject, language);
+      const role = `${subjectLabel} ${language === 'bn' ? 'হোম টিউটর' : 'Home Tutor'}`;
+      return people.slice(0, 6).map(base => ({ ...base, role, bnRole: `${subjectLabel} হোম টিউটর`, place: applied.upazila, skills: [subjectLabel, division] }));
+    }
+    return people.filter(person => {
+      const matchQ = !query || `${person.name} ${person.role} ${person.bnRole} ${person.skills.join(' ')}`.toLowerCase().includes(query);
+      const years = Number.parseInt(person.years, 10);
+      const amount = Number(person.salary.replace(/[^0-9]/g, ''));
+      const matchSalary = amount >= applied.salaryMin && amount <= applied.salaryMax;
+      const matchLevel = !applied.levels.length || applied.levels.some(key => EXPERIENCE_LEVELS.find(level => level.key === key)?.test(years));
+      const matchLoc = !applied.locations.length || applied.locations.includes(divisionOfPlace(person.place));
+      return matchQ && matchSalary && matchLevel && matchLoc;
+    });
+    return list;
+  }, [applied, language]);
+
+  const pages = Math.max(1, Math.ceil(results.length / PER_PAGE));
+  const shown = results.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
+  const activeCount = [applied.q, applied.levels.length, applied.locations.length, applied.subject, applied.division].filter(Boolean).length;
+
+  return <div className="cand-layout">
+    <aside className="cand-filters" aria-label="Candidate filters">
+      <label className="cand-search"><Search size={18} /><span className="sr-only">{t.filterSearch}</span><input value={q} onChange={event => setQ(event.target.value)} placeholder={t.filterSearch} onKeyDown={event => { if (event.key === 'Enter') apply(); }} /></label>
+
+      <div className="cand-group-head"><SlidersHorizontal size={16} /><span>{language === 'bn' ? 'কুইক ফিল্টার' : 'Quick Filter'}</span><ChevronDown size={16} /></div>
+
+      <div className="cand-section">
+        <h3>{t.salary}</h3>
+        <div className="cand-range-labels"><span>৳{(salaryMin / 1000).toFixed(0)}k</span><span>{salaryMax >= MAX_SALARY ? '৳150k+' : `৳${(salaryMax / 1000).toFixed(0)}k`}</span></div>
+        <div className="cand-range">
+          <input type="range" min="0" max={MAX_SALARY} step="5000" value={salaryMin} onChange={event => setSalaryMin(Math.min(Number(event.target.value), salaryMax - 5000))} aria-label="Minimum salary" />
+          <input type="range" min="0" max={MAX_SALARY} step="5000" value={salaryMax} onChange={event => setSalaryMax(Math.max(Number(event.target.value), salaryMin + 5000))} aria-label="Maximum salary" />
+        </div>
+      </div>
+
+      <div className="cand-section">
+        <h3>{language === 'bn' ? 'অভিজ্ঞতার স্তর' : 'Experience level'}</h3>
+        <div className="cand-checks">
+          {EXPERIENCE_LEVELS.map(level => <label key={level.key} className="cand-check"><input type="checkbox" checked={levels.includes(level.key)} onChange={() => toggle(levels, setLevels, level.key)} /><span>{language === 'bn' ? level.bn : level.label}</span></label>)}
+        </div>
+      </div>
+
+      <div className="cand-section">
+        <div className="cand-section-head"><h3>{t.locationFilter}</h3><ChevronDown size={16} /></div>
+        {isTutor ? <div className="cand-tutor-loc">
+          <SelectMenu label={t.htDivision} value={division} onChange={(v) => { setDivision(v); setDistrict(''); setUpazila(''); }} icon={<MapPin size={16} />} options={[{ value: '', label: t.htSelectDivision }, ...divisions.map(v => ({ value: v, label: v }))]} />
+          <SelectMenu label={t.htDistrict} value={district} onChange={(v) => { setDistrict(v); setUpazila(''); }} icon={<MapPin size={16} />} options={[{ value: '', label: districts.length ? t.htSelectDistrict : t.htSelectDistrict }, ...districts.map(v => ({ value: v, label: v }))]} />
+          <SelectMenu label={t.htUpazila} value={upazila} onChange={setUpazila} icon={<MapPin size={16} />} options={[{ value: '', label: t.htSelectUpazila }, ...upazilas.map(v => ({ value: v, label: v }))]} />
+          <SelectMenu label={t.htSubject} value={subject} onChange={setSubject} icon={<GraduationCap size={16} />} options={[{ value: '', label: t.htSelectSubject }, ...subjects.map(v => ({ value: v, label: v }))]} />
+        </div> : <div className="cand-checks">
+          {divisions.map(divisionName => <label key={divisionName} className="cand-check"><input type="checkbox" checked={locations.includes(divisionName)} onChange={() => toggle(locations, setLocations, divisionName)} /><span>{divisionName}</span></label>)}
+        </div>}
+      </div>
+
+      <label className="cand-tutor-toggle"><input type="checkbox" checked={openTutor} onChange={event => setOpenTutor(event.target.checked)} /><span>{language === 'bn' ? 'হোম টিউটর ফিল্টার (বিভাগ–জেলা–থানা + বিষয়)' : 'Home Tutor filter (division–district–thana + subject)'}</span></label>
+
+      <div className="cand-actions">
+        <button type="button" className="cand-clear" onClick={clearAll}>{language === 'bn' ? 'সব মুছুন' : 'Clear All'} <X size={14} /></button>
+        <button type="button" className="button button-dark" onClick={apply}>{t.applyFilters}</button>
+      </div>
+    </aside>
+
+    <div className="cand-results" id="candidate-results">
+      <div className="directory-top">
+        <span><b>{results.length}</b> {t.candidatesCount}{activeCount ? ` · ${activeCount} ${language === 'bn' ? 'ফিল্টার' : 'filters'}` : ''}</span>
+        <span className="sort-label"><ArrowDown size={14} /> {t.newestFirst}</span>
+      </div>
+      {shown.length
+        ? <div className="candidate-grid">{shown.map(person => <CandidateCard key={person.name + person.place} person={person} t={t} onProfile={onProfile} />)}</div>
+        : <div className="empty-state"><Search size={24} /><strong>{t.noCandidates}</strong><button type="button" className="text-action" onClick={clearAll}>{language === 'bn' ? 'ফিল্টার মুছুন' : 'Clear filters'} <X size={15} /></button></div>}
+      {pages > 1 && <div className="pagination">
+        <button type="button" className="page-step" disabled={page === 0} onClick={() => setPage(p => Math.max(0, p - 1))}>{t.previous}</button>
+        <div className="page-numbers">{Array.from({ length: pages }).map((_, i) => <button type="button" key={i} className={`page-number ${i === page ? 'is-current' : ''}`} onClick={() => setPage(i)}>{i + 1}</button>)}</div>
+        <button type="button" className="page-step" disabled={page === pages - 1} onClick={() => setPage(p => Math.min(pages - 1, p + 1))}>{t.next}</button>
+      </div>}
+    </div>
+  </div>;
+}
 
 function CandidatesPage({ t, language, initialQuery, filterKey, onProfile, uploadCv }) {
   return <main id="main" tabIndex="-1">
@@ -543,7 +671,7 @@ function CandidatesPage({ t, language, initialQuery, filterKey, onProfile, uploa
 
     <section className="directory-section" aria-label="Candidate directory">
       <div className="section-shell">
-        <CategorySearch t={t} language={language} mode="people" defaultCategory={initialQuery || ''} onProfile={onProfile} />
+        <CandidateFilters t={t} language={language} initialQuery={initialQuery} onProfile={onProfile} />
         <div className="candidate-page-cta"><p>{t.catCtaTitle}</p><button className="button button-primary" onClick={uploadCv}>{t.catCtaButton} <ArrowRight size={17} /></button></div>
       </div>
     </section>
@@ -741,6 +869,105 @@ function HomeTutorPage({ t, language, onAction }) {
   </main>;
 }
 
+function GoogleMark() {
+  return <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>;
+}
+
+function AuthModal({ language, mode, setMode, onClose, onSubmit }) {
+  const a = (en, bn) => (language === 'bn' ? bn : en);
+  const [role, setRole] = useState('employee');
+  const [form, setForm] = useState({ identifier: '', password: '', name: '', mobile: '', email: '', newPassword: '' });
+  const set = (key) => (event) => setForm(current => ({ ...current, [key]: event.target.value }));
+
+  const submit = (event) => {
+    event.preventDefault();
+    if (mode === 'signin') {
+      onSubmit({ action: 'signin', identifier: form.identifier, role: 'employee' });
+    } else {
+      onSubmit({ action: 'signup', role, name: form.name, mobile: form.mobile, email: form.email, password: form.newPassword });
+    }
+  };
+
+  return <div className="modal-backdrop" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <section className="auth-modal" role="dialog" aria-modal="true" aria-label={a('Sign in or sign up', 'সাইন ইন বা সাইন আপ')}>
+      <button className="modal-close" onClick={onClose} aria-label="Close"><X /></button>
+      <header className="auth-head">
+        <img src="/assets/jobs-lagbe-wordmark.jpeg" alt="JobsLagbe" className="auth-logo" />
+        <p>{a('Explore all JobsLagbe features', 'JobsLagbe-এর সব ফিচার দেখুন')}</p>
+      </header>
+
+      <div className="auth-tabs" role="tablist">
+        <button role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'is-active' : ''} onClick={() => setMode('signin')}>{a('Sign in', 'সাইন ইন')}</button>
+        <button role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'is-active' : ''} onClick={() => setMode('signup')}>{a('Sign up', 'সাইন আপ')}</button>
+      </div>
+
+      <form className="auth-form" onSubmit={submit}>
+        {mode === 'signin' ? <>
+          <label className="auth-field"><span>{a('Mobile No / Email', 'মোবাইল নং / ইমেইল')}</span><input type="text" value={form.identifier} onChange={set('identifier')} placeholder={a('Type mobile no or email', 'মোবাইল নং বা ইমেইল লিখুন')} required /></label>
+          <label className="auth-field"><span>{a('Password', 'পাসওয়ার্ড')}</span><input type="password" value={form.password} onChange={set('password')} placeholder={a('Type your password', 'পাসওয়ার্ড লিখুন')} required /></label>
+          <button type="button" className="auth-forgot" onClick={() => onSubmit({ action: 'forgot' })}>{a('Forgot Password?', 'পাসওয়ার্ড ভুলে গেছেন?')}</button>
+          <button type="submit" className="auth-submit">{a('Continue', 'কন্টিনিউ')}</button>
+          <div className="auth-divider"><span>{a('or', 'অথবা')}</span></div>
+          <button type="button" className="auth-google" onClick={() => onSubmit({ action: 'google' })}><GoogleMark /> {a('Sign in with Google', 'Google দিয়ে সাইন ইন')}</button>
+        </> : <>
+          <div className="auth-roles" role="radiogroup" aria-label={a('Profile type', 'প্রোফাইলের ধরন')}>
+            <label className={`auth-role ${role === 'employee' ? 'is-active' : ''}`}><input type="radio" name="role" value="employee" checked={role === 'employee'} onChange={() => setRole('employee')} /><span><b>{a('Employee Profile', 'এমপ্লয়ি প্রোফাইল')}</b><small>{a('Build a CV and get found', 'সিভি তৈরি করুন ও খুঁজে পান')}</small></span></label>
+            <label className={`auth-role ${role === 'company' ? 'is-active' : ''}`}><input type="radio" name="role" value="company" checked={role === 'company'} onChange={() => setRole('company')} /><span><b>{a('Company Profile', 'কোম্পানি প্রোফাইল')}</b><small>{a('Post circulars, hire talent', 'সার্কুলার দিন, কর্মী নিন')}</small></span></label>
+          </div>
+          <label className="auth-field"><span>{a('Full Name', 'পূর্ণ নাম')}</span><input type="text" value={form.name} onChange={set('name')} placeholder={a('Enter your full name', 'আপনার পূর্ণ নাম লিখুন')} required /></label>
+          <label className="auth-field"><span>{a('Mobile Number', 'মোবাইল নম্বর')}</span><input type="tel" value={form.mobile} onChange={set('mobile')} placeholder={a('01XXXXXXXXX', '০১XXXXXXXXX')} required /></label>
+          <label className="auth-field"><span>{a('Email (Optional)', 'ইমেইল (ঐচ্ছিক)')}</span><input type="email" value={form.email} onChange={set('email')} placeholder="example@gmail.com (Optional)" /></label>
+          <label className="auth-field"><span>{a('New Password', 'নতুন পাসওয়ার্ড')}</span><input type="password" value={form.newPassword} onChange={set('newPassword')} placeholder={a('Create a simple password', 'সহজ পাসওয়ার্ড দিন')} required /></label>
+          <p className="auth-note">{a('No OTP needed. Your account is created instantly and your profile stays hidden until payment is complete.', 'OTP লাগবে না। অ্যাকাউন্ট সাথে সাথেই তৈরি হবে এবং পেমেন্ট সম্পন্ন না হওয়া পর্যন্ত প্রোফাইল হাইড থাকবে।')}</p>
+          <button type="submit" className="auth-submit">{a('Create Profile', 'প্রোফাইল তৈরি করুন')}</button>
+        </>}
+      </form>
+    </section>
+  </div>;
+}
+
+function ProfilePage({ language, role, onAction }) {
+  const a = (en, bn) => (language === 'bn' ? bn : en);
+  const [form, setForm] = useState({ category: '', name: '', mobile: '', email: '', address: '', experience: '', expected: '', subject: '', title: '', details: '' });
+  const set = (key) => (event) => setForm(current => ({ ...current, [key]: event.target.value }));
+  const isCompany = role === 'company';
+
+  return <main id="main" tabIndex="-1">
+    <section className="page-hero" aria-labelledby="profile-title">
+      <div className="section-shell">
+        <span className="section-kicker">{isCompany ? a('COMPANY PROFILE', 'কোম্পানি প্রোফাইল') : a('CREATE YOUR PROFILE / CV', 'আপনার প্রোফাইল / সিভি তৈরি করুন')}</span>
+        <h1 id="profile-title">{isCompany ? a('Create a circular', 'সার্কুলার তৈরি করুন') : a('Build your CV', 'আপনার সিভি তৈরি করুন')}</h1>
+        <p className="page-hero-text">{isCompany ? a('Publish a hiring circular. Pay to go live.', 'নিয়োগের সার্কুলার দিন। লাইভ হতে পেমেন্ট করুন।') : a('Add your details. Your profile stays hidden until payment is complete.', 'আপনার তথ্য দিন। পেমেন্ট সম্পন্ন না হওয়া পর্যন্ত প্রোফাইল হাইড থাকবে।')}</p>
+      </div>
+    </section>
+    <section className="directory-section">
+      <div className="section-shell">
+        <div className="profile-edit-card">
+          <div className="profile-status"><span className="status-dot" /> {a('Unpaid — profile hidden from the directory', 'আনপেইড — প্রোফাইল ডিরেক্টরিতে হাইড আছে')}</div>
+          <div className="profile-edit-grid">
+            <label className="auth-field"><span>{a('Category', 'ক্যাটাগরি')}</span><select value={form.category} onChange={set('category')}><option value="">{a('Select a category', 'ক্যাটাগরি নির্বাচন করুন')}</option>{allCategories.map(category => <option key={category.name} value={category.name}>{language === 'bn' ? category.bn : category.name}</option>)}</select></label>
+            {isCompany ? <>
+              <label className="auth-field"><span>{a('Company Name', 'কোম্পানির নাম')}</span><input value={form.title} onChange={set('title')} placeholder={a('Enter company name', 'কোম্পানির নাম লিখুন')} /></label>
+              <label className="auth-field"><span>{a('Circular Title', 'সার্কুলারের শিরোনাম')}</span><input value={form.details} onChange={set('details')} placeholder={a('e.g. Primary school teachers needed', 'যেমন: প্রাথমিক শিক্ষক প্রয়োজন')} /></label>
+              <label className="auth-field"><span>{a('Job Details', 'চাকরির বিবরণ')}</span><textarea rows="3" value={form.address} onChange={set('address')} placeholder={a('Describe the role and requirements', 'কাজের বিবরণ ও যোগ্যতা লিখুন')} /></label>
+            </> : <>
+              <label className="auth-field"><span>{a('Full Name', 'পূর্ণ নাম')}</span><input value={form.name} onChange={set('name')} placeholder={a('Enter your full name', 'আপনার পূর্ণ নাম লিখুন')} /></label>
+              <label className="auth-field"><span>{a('Mobile Number', 'মোবাইল নম্বর')}</span><input value={form.mobile} onChange={set('mobile')} placeholder={a('01XXXXXXXXX', '০১XXXXXXXXX')} /></label>
+              <label className="auth-field"><span>{a('Email (Optional)', 'ইমেইল (ঐচ্ছিক)')}</span><input type="email" value={form.email} onChange={set('email')} placeholder="example@gmail.com (Optional)" /></label>
+              <label className="auth-field"><span>{a('Experience', 'অভিজ্ঞতা')}</span><input value={form.experience} onChange={set('experience')} placeholder={a('e.g. 5 years', 'যেমন: ৫ বছর')} /></label>
+              <label className="auth-field"><span>{a('Expected Salary', 'প্রত্যাশিত বেতন')}</span><input value={form.expected} onChange={set('expected')} placeholder={a('e.g. ৳30,000', 'যেমন: ৳৩০,০০০')} /></label>
+              <label className="auth-field"><span>{a('Location', 'অবস্থান')}</span><input value={form.address} onChange={set('address')} placeholder={a('City / area', 'শহর / এলাকা')} /></label>
+            </>}
+          </div>
+          <div className="profile-edit-actions">
+            <button className="button button-primary" onClick={() => onAction('Save and payment will be available when accounts are connected.')}>{a('Save & Continue to Payment', 'সেভ করে পেমেন্টে যান')} <ArrowRight size={16} /></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>;
+}
+
 function App() {
   const [language, setLanguage] = useState('en');
   const [query, setQuery] = useState('');
@@ -755,6 +982,8 @@ function App() {
   const [notice, setNotice] = useState('');
   const [profile, setProfile] = useState(null);
   const [categorySearch, setCategorySearch] = useState('');
+  const [authMode, setAuthMode] = useState(null);
+  const [profileRole, setProfileRole] = useState(null);
   const [hash, setHash] = useState(() => window.location.hash);
 
   useEffect(() => {
@@ -792,6 +1021,12 @@ function App() {
   }), [query, salary, experience, location, division, district, upazila, subject, language]);
 
   const action = (message) => setNotice(message);
+  const handleAuth = (payload) => {
+    if (payload.action === 'signin') { setAuthMode(null); setProfileRole('employee'); window.location.hash = '#/profile'; action(language === 'bn' ? 'সফলভাবে সাইন ইন হয়েছে।' : 'Signed in successfully.'); return; }
+    if (payload.action === 'signup') { setAuthMode(null); setProfileRole(payload.role); window.location.hash = payload.role === 'company' ? '#/company-profile' : '#/profile'; action(language === 'bn' ? 'অ্যাকাউন্ট তৈরি হয়েছে।' : 'Account created. Your profile is hidden until payment.'); return; }
+    if (payload.action === 'google') { setAuthMode(null); setProfileRole('employee'); window.location.hash = '#/profile'; action(language === 'bn' ? 'Google দিয়ে সাইন ইন।' : 'Signed in with Google.'); return; }
+    if (payload.action === 'forgot') { action(language === 'bn' ? 'পাসওয়ার্ড রিসেট লিংক পাঠানো হবে।' : 'A password reset link will be sent.'); }
+  };
   const uploadCv = () => document.getElementById('cv-upload').click();
   const handleFile = (event) => {
     const file = event.target.files?.[0];
@@ -802,7 +1037,9 @@ function App() {
   const isCategories = hash.startsWith('#/categories');
   const isCandidates = hash.startsWith('#/candidates');
   const isHomeTutor = hash.startsWith('#/home-tutor');
-  const page = isHomeTutor ? 'home-tutor' : isCandidates ? 'candidates' : isCategories ? 'categories' : 'home';
+  const isProfile = hash.startsWith('#/profile');
+  const isCompanyProfile = hash.startsWith('#/company-profile');
+  const page = isProfile || isCompanyProfile ? 'profile' : isHomeTutor ? 'home-tutor' : isCandidates ? 'candidates' : isCategories ? 'categories' : 'home';
   const hashQuery = (() => {
     const queryIndex = hash.indexOf('?');
     return queryIndex === -1 ? '' : new URLSearchParams(hash.slice(queryIndex + 1)).get('q') || '';
@@ -811,8 +1048,10 @@ function App() {
 
   return <div className="site" id="top">
     <a className="skip-link" href="#main" onClick={skipToMain}>Skip to content</a>
-    <SiteHeader t={t} language={language} setLanguage={setLanguage} page={page} onAction={action} />
-    {isHomeTutor
+    <SiteHeader t={t} language={language} setLanguage={setLanguage} page={page} onAction={action} onLogin={() => setAuthMode('signin')} />
+    {isProfile || isCompanyProfile
+      ? <ProfilePage language={language} role={isCompanyProfile ? 'company' : 'employee'} onAction={action} />
+      : isHomeTutor
       ? <HomeTutorPage t={t} language={language} onAction={action} />
       : isCandidates
       ? <CandidatesPage t={t} language={language} initialQuery={hashQuery} filterKey={hash} onProfile={setProfile} uploadCv={uploadCv} />
@@ -823,6 +1062,7 @@ function App() {
     <FloatingBar t={t} onAction={action} uploadCv={uploadCv} />
     <input id="cv-upload" className="sr-only" type="file" accept=".pdf,.doc,.docx" onChange={handleFile} aria-label="Choose a CV file" />
     {notice && <div className="toast" role="status"><span><Check size={17} /></span><p>{notice}</p><button onClick={() => setNotice('')} aria-label="Dismiss message"><X size={17} /></button></div>}
+    {authMode && <AuthModal language={language} mode={authMode} setMode={setAuthMode} onClose={() => setAuthMode(null)} onSubmit={handleAuth} />}
     {profile && <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget) setProfile(null); }}><section className="profile-modal" role="dialog" aria-modal="true" aria-labelledby="modal-profile-name"><button className="modal-close" onClick={() => setProfile(null)} aria-label="Close profile"><X /></button><Avatar person={profile} large /><span className="section-kicker">{t.verified}</span><h2 id="modal-profile-name">{profile.name}</h2><p className="candidate-role">{language === 'bn' ? profile.bnRole : profile.role}</p><div className="candidate-meta"><span><Clock3 size={14} /> {profile.years} {t.experience}</span><span><MapPin size={14} /> {profile.place}</span></div><p className="modal-note">Demo profile preview. Full candidate details will be available after account and profile access are connected.</p><button className="button button-primary" onClick={() => { setProfile(null); action('Sign in to continue to the full candidate profile.'); }}>{t.viewProfile} <ArrowRight size={16} /></button></section></div>}
   </div>;
 }
