@@ -108,7 +108,7 @@ const copy = {
     circularEyebrow: 'OPPORTUNITIES FROM COMPANIES', circularTitle: 'A fresh start could be one circular away.', allCirculars: 'View circulars', posted: 'Posted', location: 'Location',
     joinEyebrow: 'YOUR NEXT CHAPTER STARTS HERE', joinTitle: 'Bring your experience into view.', joinText: 'Create a profile, share your CV, and help the right people find you.', createProfile: 'Create your profile', employerTitle: 'Hiring for your team?', employerText: 'Reach skilled candidates and publish your company circular.', companyAccount: 'Create company account',
     footerText: 'A place for skills to meet opportunity.', footerBrowse: 'Browse', footerForPeople: 'For people', footerForTeams: 'For companies', footerRights: '© 2026 JobsLagbe. Built for Bangladesh.', footerMenu: 'Menu', footerAbout: 'About Us', footerContact: 'Contact Us', footerPrivacy: 'Privacy Policy', footerTerms: 'Terms and Conditions', footerReach: 'Get in touch', footerWhatsApp: 'WhatsApp: 01343662222',
-    actionLogin: 'Log in', actionEmployee: 'Join as employee', actionCompany: 'Company account', actionUpload: 'Upload CV', actionCircular: 'Add circular',
+    actionProfile: 'Build Your Profile / CV', actionPostJob: 'Post a Job',
     salary: 'Salary range', experienceFilter: 'Experience', locationFilter: 'Location', anySalary: 'Any salary', anyExperience: 'Any experience', anyLocation: 'Any location', emptySearch: 'No matching profiles in this sample. Try changing your search.',
     experienceShort: 'Yrs Exp', expectedShort: 'Expected', fullCv: 'Full CV', viewFullCv: 'View Full CV', contactCandidate: 'Contact Candidate', available: 'Available',
     heroSalary: 'Salary', heroExperience: 'Experience', heroLocation: 'Location',
@@ -125,7 +125,7 @@ const copy = {
     circularEyebrow: 'কোম্পানির নতুন সুযোগ', circularTitle: 'নতুন শুরু হতে পারে একটি সার্কুলার থেকেই।', allCirculars: 'সব সার্কুলার', posted: 'প্রকাশিত', location: 'অবস্থান',
     joinEyebrow: 'আপনার পরবর্তী অধ্যায় শুরু হোক', joinTitle: 'আপনার অভিজ্ঞতাকে সবার সামনে আনুন।', joinText: 'প্রোফাইল তৈরি করুন, সিভি দিন, আর সঠিক মানুষকে আপনাকে খুঁজে পেতে সাহায্য করুন।', createProfile: 'প্রোফাইল তৈরি করুন', employerTitle: 'আপনার দলে কর্মী দরকার?', employerText: 'দক্ষ প্রার্থী খুঁজুন এবং আপনার কোম্পানির সার্কুলার প্রকাশ করুন।', companyAccount: 'কোম্পানি অ্যাকাউন্ট খুলুন',
     footerText: 'দক্ষতার সঙ্গে সুযোগের সংযোগ।', footerBrowse: 'খুঁজুন', footerForPeople: 'কর্মীদের জন্য', footerForTeams: 'কোম্পানির জন্য', footerRights: '© ২০২৬ JobsLagbe. বাংলাদেশকে ঘিরে নির্মিত।', footerMenu: 'মেনু', footerAbout: 'আমাদের সম্পর্কে', footerContact: 'যোগাযোগ', footerPrivacy: 'প্রাইভেসি পলিসি', footerTerms: 'শর্তাবলী', footerReach: 'যোগাযোগ করুন', footerWhatsApp: 'হোয়াটসঅ্যাপ: 01343662222',
-    actionLogin: 'লগ ইন', actionEmployee: 'কর্মী হিসেবে যোগ দিন', actionCompany: 'কোম্পানি অ্যাকাউন্ট', actionUpload: 'সিভি আপলোড', actionCircular: 'সার্কুলার দিন',
+    actionProfile: 'প্রোফাইল / সিভি তৈরি করুন', actionPostJob: 'চাকরি পোস্ট করুন',
     salary: 'বেতনের সীমা', experienceFilter: 'অভিজ্ঞতা', locationFilter: 'অবস্থান', anySalary: 'যেকোনো বেতন', anyExperience: 'যেকোনো অভিজ্ঞতা', anyLocation: 'যেকোনো স্থান', emptySearch: 'এই নমুনা তালিকায় মেলেনি। অনুসন্ধান বদলে দেখুন।',
     experienceShort: 'বছরের অভিজ্ঞতা', expectedShort: 'প্রত্যাশিত', fullCv: 'সম্পূর্ণ সিভি', viewFullCv: 'সিভি দেখুন', contactCandidate: 'যোগাযোগ করুন', available: 'উপলব্ধ',
     heroSalary: 'বেতন', heroExperience: 'অভিজ্ঞতা', heroLocation: 'অবস্থান',
@@ -274,7 +274,7 @@ function SiteFooter({ t, language, setLanguage, page, onAction, uploadCv }) {
 }
 
 function FloatingBar({ t, onAction, uploadCv }) {
-  return <nav className="floating-actions" aria-label="Quick actions"><button className="float-login" onClick={() => onAction('Log in will be available when accounts are connected.')}>{t.actionLogin}</button><button className="float-employee" onClick={() => onAction('Employee registration will be available when accounts are connected.')}>{t.actionEmployee}</button><button className="float-company" onClick={() => onAction('Company registration will be available when accounts are connected.')}>{t.actionCompany}</button><button className="float-upload" onClick={uploadCv}><span className="upload-icon"><FileText size={17} /></span>{t.actionUpload}<ArrowUpRight className="float-arrow" size={15} /></button><button className="float-circular" onClick={() => onAction('Company registration will be available when accounts are connected.')}>{t.actionCircular}</button></nav>;
+  return <nav className="floating-actions" aria-label="Quick actions"><button className="float-upload" onClick={uploadCv}><span className="upload-icon"><FileText size={17} /></span>{t.actionProfile}<ArrowUpRight className="float-arrow" size={15} /></button><button className="float-circular" onClick={() => onAction('Company registration will be available when accounts are connected.')}>{t.actionPostJob}</button></nav>;
 }
 
 function CandidateCard({ person, t, onProfile }) {
