@@ -608,6 +608,7 @@ main:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
 .hero-copy h1{margin:22px auto 22px}
 .hero-description{margin:0 auto 34px;max-width:660px}
 .hero-search{margin-inline:auto;max-width:860px}
+.hero-search.is-tutor{max-width:1180px}
 .hero-bottomline{justify-content:center;max-width:860px;margin:28px auto 0;gap:30px}
 .hero-bottom-accent{left:50%;transform:translateX(-50%);width:180px}
 @media(min-width:761px){

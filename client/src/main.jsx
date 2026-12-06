@@ -58,7 +58,7 @@ const allCategories = [
   { name: 'Other Jobs & Occupations', bn: 'অন্যান্য', icon: '🧰', image: '', count: '120+ categories' }
 ];
 
-const categoryOptions = allCategories.map(category => category.name).filter(name => name !== HOME_TUTOR);
+const categoryOptions = allCategories.map(category => category.name);
 
 const categoryIcons = {
   [HOME_TUTOR]: '1f3e0',
@@ -302,7 +302,18 @@ function CandidateCard({ person, t, onProfile }) {
   </article>;
 }
 
-function HomePage({ t, language, query, setQuery, salary, setSalary, experience, setExperience, location, setLocation, visiblePeople, searched, setSearched, submitSearch, onProfile, onAction, uploadCv }) {
+function HomePage({ t, language, query, setQuery, salary, setSalary, experience, setExperience, location, setLocation, division, setDivision, district, setDistrict, upazila, setUpazila, subject, setSubject, visiblePeople, searched, setSearched, submitSearch, onProfile, onAction, uploadCv }) {
+  const isTutor = query === HOME_TUTOR;
+  const divisions = Object.keys(bdLocations);
+  const districts = division ? Object.keys(bdLocations[division]) : [];
+  const upazilas = division && district ? bdLocations[division][district] || [] : [];
+  const subjects = homeTutorSubjects.map(item => (language === 'bn' ? item.bn : item.en));
+  const setDivisionSafe = (value) => { setDivision(value); setDistrict(''); setUpazila(''); };
+  const setDistrictSafe = (value) => { setDistrict(value); setUpazila(''); };
+  const pick = (label, value, options, onChange, icon, disabledLabel) => (
+    <SelectMenu label={label} value={value} onChange={onChange} icon={icon} options={[{ value: '', label: options.length ? label : disabledLabel }, ...options.map(option => ({ value: option, label: option }))]} />
+  );
+
   const logosA = [
     { name: 'Google', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/google.svg' },
     { name: 'Microsoft', src: 'https://cdn.jsdelivr.net/npm/simple-icons@15/icons/microsoft.svg' },
@@ -354,14 +365,25 @@ function HomePage({ t, language, query, setQuery, salary, setSalary, experience,
           <p className="eyebrow"><span className="eyebrow-mark"></span>{t.eyebrow}</p>
           <h1 id="hero-title"><span className="hero-line hero-line-one">{t.heroA}</span><em className="hero-line hero-line-two">{t.heroB}</em></h1>
           <p className="hero-description">{t.heroText}</p>
-          <form className="hero-search" onSubmit={submitSearch} role="search">
+          <form className={`hero-search ${isTutor ? 'is-tutor' : ''}`} onSubmit={submitSearch} role="search">
             <SearchField value={query} onChange={setQuery} placeholder={t.searchPlaceholder} label={t.searchPlaceholder} options={categoryOptions} />
-            <span className="search-divider" aria-hidden="true"></span>
-            <SelectMenu label={t.experienceFilter} value={experience} onChange={setExperience} icon={<BriefcaseBusiness size={18} />} options={[{ value: '', label: t.heroExperience }, { value: '0-2', label: '0–2 yrs' }, { value: '3-5', label: '3–5 yrs' }, { value: '6+', label: '6+ yrs' }]} />
-            <span className="search-divider" aria-hidden="true"></span>
-            <SelectMenu label={t.salary} value={salary} onChange={setSalary} icon={<Wallet size={18} />} options={[{ value: '', label: t.heroSalary }, { value: '0-30', label: '৳0–30k' }, { value: '30-50', label: '৳30–50k' }, { value: '50+', label: '৳50k+' }]} />
-            <span className="search-divider" aria-hidden="true"></span>
-            <SelectMenu label={t.locationFilter} value={location} onChange={setLocation} icon={<MapPin size={18} />} options={[{ value: '', label: t.heroLocation }, { value: 'Dhaka', label: 'Dhaka' }, { value: 'Chattogram', label: 'Chattogram' }]} />
+            {isTutor ? <>
+              <span className="search-divider" aria-hidden="true"></span>
+              {pick(t.htDivision, division, divisions, setDivisionSafe, <MapPin size={18} />, t.htSelectDivision)}
+              <span className="search-divider" aria-hidden="true"></span>
+              {pick(t.htDistrict, district, districts, setDistrictSafe, <MapPin size={18} />, t.htSelectDistrict)}
+              <span className="search-divider" aria-hidden="true"></span>
+              {pick(t.htUpazila, upazila, upazilas, setUpazila, <MapPin size={18} />, t.htSelectUpazila)}
+              <span className="search-divider" aria-hidden="true"></span>
+              {pick(t.htSubject, subject, subjects, setSubject, <GraduationCap size={18} />, t.htSelectSubject)}
+            </> : <>
+              <span className="search-divider" aria-hidden="true"></span>
+              <SelectMenu label={t.experienceFilter} value={experience} onChange={setExperience} icon={<BriefcaseBusiness size={18} />} options={[{ value: '', label: t.heroExperience }, { value: '0-2', label: '0–2 yrs' }, { value: '3-5', label: '3–5 yrs' }, { value: '6+', label: '6+ yrs' }]} />
+              <span className="search-divider" aria-hidden="true"></span>
+              <SelectMenu label={t.salary} value={salary} onChange={setSalary} icon={<Wallet size={18} />} options={[{ value: '', label: t.heroSalary }, { value: '0-30', label: '৳0–30k' }, { value: '30-50', label: '৳30–50k' }, { value: '50+', label: '৳50k+' }]} />
+              <span className="search-divider" aria-hidden="true"></span>
+              <SelectMenu label={t.locationFilter} value={location} onChange={setLocation} icon={<MapPin size={18} />} options={[{ value: '', label: t.heroLocation }, { value: 'Dhaka', label: 'Dhaka' }, { value: 'Chattogram', label: 'Chattogram' }]} />
+            </>}
             <button type="submit" className="hero-search-submit">{t.searchButton} <ArrowRight size={17} /></button>
           </form>
         </div>
@@ -724,6 +746,10 @@ function App() {
   const [salary, setSalary] = useState('');
   const [experience, setExperience] = useState('');
   const [location, setLocation] = useState('');
+  const [division, setDivision] = useState('');
+  const [district, setDistrict] = useState('');
+  const [upazila, setUpazila] = useState('');
+  const [subject, setSubject] = useState('');
   const [searched, setSearched] = useState(false);
   const [notice, setNotice] = useState('');
   const [profile, setProfile] = useState(null);
@@ -754,6 +780,7 @@ function App() {
   const t = copy[language];
   const visiblePeople = useMemo(() => people.filter(person => {
     const q = query.trim().toLowerCase();
+    if (query === HOME_TUTOR) return true;
     const matchesQuery = !q || `${person.name} ${person.role} ${person.bnRole} ${person.skills.join(' ')}`.toLowerCase().includes(q);
     const years = Number.parseInt(person.years, 10);
     const matchesExperience = !experience || (experience === '0-2' ? years <= 2 : experience === '3-5' ? years >= 3 && years <= 5 : years >= 6);
@@ -761,7 +788,7 @@ function App() {
     const matchesSalary = !salary || (salary === '0-30' ? amount <= 30000 : salary === '30-50' ? amount > 30000 && amount <= 50000 : amount > 50000);
     const matchesLocation = !location || person.place === location;
     return matchesQuery && matchesExperience && matchesSalary && matchesLocation;
-  }), [query, salary, experience, location]);
+  }), [query, salary, experience, location, division, district, upazila, subject, language]);
 
   const action = (message) => setNotice(message);
   const uploadCv = () => document.getElementById('cv-upload').click();
@@ -790,7 +817,7 @@ function App() {
       ? <CandidatesPage t={t} language={language} initialQuery={hashQuery} filterKey={hash} onProfile={setProfile} uploadCv={uploadCv} />
       : isCategories
         ? <CategoriesPage t={t} language={language} search={categorySearch} setSearch={setCategorySearch} uploadCv={uploadCv} />
-        : <HomePage t={t} language={language} query={query} setQuery={setQuery} salary={salary} setSalary={setSalary} experience={experience} setExperience={setExperience} location={location} setLocation={setLocation} visiblePeople={homePeople} searched={searched} setSearched={setSearched} submitSearch={submitSearch} onProfile={setProfile} onAction={action} uploadCv={uploadCv} />}
+        : <HomePage t={t} language={language} query={query} setQuery={setQuery} salary={salary} setSalary={setSalary} experience={experience} setExperience={setExperience} location={location} setLocation={setLocation} division={division} setDivision={setDivision} district={district} setDistrict={setDistrict} upazila={upazila} setUpazila={setUpazila} subject={subject} setSubject={setSubject} visiblePeople={homePeople} searched={searched} setSearched={setSearched} submitSearch={submitSearch} onProfile={setProfile} onAction={action} uploadCv={uploadCv} />}
     <SiteFooter t={t} language={language} setLanguage={setLanguage} page={page} onAction={action} uploadCv={uploadCv} />
     <FloatingBar t={t} onAction={action} uploadCv={uploadCv} />
     <input id="cv-upload" className="sr-only" type="file" accept=".pdf,.doc,.docx" onChange={handleFile} aria-label="Choose a CV file" />
