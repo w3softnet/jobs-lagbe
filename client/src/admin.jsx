@@ -6,11 +6,12 @@ import {
   Trash2, TrendingUp, UsersRound, Wallet, X, XCircle
 } from 'lucide-react';
 import './admin.css';
+import { adminApi, setToken as setStoredToken, getToken } from './api.js';
 
 const ADMIN_EMAIL = 'admin@jobslagbe.com';
 const ADMIN_PASS = 'admin123';
 
-const money = (n) => '৳' + n.toLocaleString('en-US');
+const money = (n) => '৳' + Number(n || 0).toLocaleString('en-US');
 
 const seedCandidates = [
   { id: 1, name: 'Rafiq Hasan', role: 'Professional Driver', place: 'Dhaka', salary: 28000, status: 'Approved', completion: 92, joined: '2026-11-27', photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=80&q=80' },
@@ -155,13 +156,20 @@ function Login({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    if (email.trim().toLowerCase() === ADMIN_EMAIL && password === ADMIN_PASS) {
+    setError('');
+    setBusy(true);
+    try {
+      const { token } = await adminApi.login({ email: email.trim().toLowerCase(), password });
+      setStoredToken(token, 'admin');
       onLogin();
-    } else {
-      setError('Invalid credentials. Use the demo account shown below.');
+    } catch (err) {
+      setError(err.message || 'Invalid credentials. Use the demo account shown below.');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -206,7 +214,7 @@ function Login({ onLogin }) {
 
         {error && <p className="ad-login-error" role="alert">{error}</p>}
 
-        <button type="submit" className="ad-btn ad-btn-primary ad-btn-block">Sign in to dashboard <ArrowRight size={17} /></button>
+        <button type="submit" className="ad-btn ad-btn-primary ad-btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in to dashboard'} <ArrowRight size={17} /></button>
 
         <div className="ad-demo-box">
           <strong>Demo credentials</strong>
@@ -235,15 +243,15 @@ function SectionHead({ title, subtitle, children }) {
   </div>;
 }
 
-function Dashboard({ candidates, circulars, payments, go }) {
+function Dashboard({ candidates, circulars, payments, overview, go }) {
   const pendingCandidates = candidates.filter(c => c.status === 'Pending').length;
   const liveCirculars = circulars.filter(c => c.status === 'Live').length;
   const revenue = payments.filter(p => p.status === 'Paid').reduce((sum, p) => sum + p.amount, 0);
   const stats = [
-    { label: 'Total candidates', value: '4,510', trend: '+31%', up: true, icon: UsersRound },
-    { label: 'Live circulars', value: '3,521', trend: '+24%', up: false, icon: BriefcaseBusiness },
-    { label: 'Registered companies', value: '2,145', trend: '+12%', up: true, icon: Building2 },
-    { label: 'Profile views', value: '152,000', trend: '+22%', up: true, icon: Eye }
+    { label: 'Total candidates', value: overview ? overview.candidates.toLocaleString('en-US') : '4,510', trend: '+31%', up: true, icon: UsersRound },
+    { label: 'Live circulars', value: overview ? overview.live.toLocaleString('en-US') : '3,521', trend: '+24%', up: false, icon: BriefcaseBusiness },
+    { label: 'Registered companies', value: overview ? overview.companies.toLocaleString('en-US') : '2,145', trend: '+12%', up: true, icon: Building2 },
+    { label: 'Profile views', value: overview ? '152,000' : '152,000', trend: '+22%', up: true, icon: Eye }
   ];
 
   const newest = candidates.slice(0, 4);
@@ -326,7 +334,7 @@ function Dashboard({ candidates, circulars, payments, go }) {
         <div className="ad-card-head"><h2>Newest candidates</h2><button className="ad-link-btn" onClick={() => go('candidates')}>See all</button></div>
         <ul className="ad-people">
           {newest.map(p => <li key={p.id}>
-            <img src={p.photo} alt="" className="ad-avatar" />
+            {p.photo ? <img src={p.photo} alt="" className="ad-avatar" /> : <span className="ad-avatar ad-avatar-letter">{String(p.name || '?').charAt(0)}</span>}
             <div><strong>{p.name}</strong><span>{p.role} · {p.place}</span></div>
             <span className="ad-pill ad-pill-ok">{p.status === 'Approved' ? 'Approved' : p.status}</span>
           </li>)}
@@ -357,7 +365,10 @@ function Candidates({ list, setList, toast }) {
     const hit = `${c.name} ${c.role} ${c.place}`.toLowerCase().includes(q.toLowerCase());
     return hit && (filter === 'All' || c.status === filter);
   }), [list, q, filter]);
-  const setStatus = (id, status) => { setList(list.map(c => c.id === id ? { ...c, status } : c)); toast(`Candidate ${status.toLowerCase()}.`); };
+  const setStatus = (id, status) => {
+    setList(list.map(c => c.id === id ? { ...c, status } : c));
+    adminApi.setCandidateStatus(id, status).then(() => toast(`Candidate ${status.toLowerCase()} and saved.`)).catch(() => toast('Updated locally — server sync failed.'));
+  };
 
   return <>
     <SectionHead title="Candidates" subtitle="Review profiles, verify details and moderate the directory.">
@@ -375,7 +386,7 @@ function Candidates({ list, setList, toast }) {
         <table className="ad-table">
           <thead><tr><th>Candidate</th><th>Profession</th><th>Location</th><th>Expected</th><th>Profile</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody>{shown.map(c => <tr key={c.id}>
-            <td><div className="ad-cell-person"><img src={c.photo} alt="" className="ad-avatar" /><div><strong>{c.name}</strong><small>Joined {c.joined}</small></div></div></td>
+            <td><div className="ad-cell-person">{c.photo ? <img src={c.photo} alt="" className="ad-avatar" /> : <span className="ad-avatar ad-avatar-letter">{String(c.name || '?').charAt(0)}</span>}<div><strong>{c.name}</strong><small>Joined {c.joined}</small></div></div></td>
             <td>{c.role}</td><td>{c.place}</td><td>{money(c.salary)}</td>
             <td><div className="ad-progress"><span style={{ width: `${c.completion}%` }} /></div><small>{c.completion}% complete</small></td>
             <td><StatusPill status={c.status} /></td>
@@ -395,7 +406,10 @@ function Candidates({ list, setList, toast }) {
 function Companies({ list, setList, toast }) {
   const [q, setQ] = useState('');
   const shown = list.filter(c => `${c.name} ${c.sector} ${c.location}`.toLowerCase().includes(q.toLowerCase()));
-  const setStatus = (id, status) => { setList(list.map(c => c.id === id ? { ...c, status } : c)); toast(`Company ${status.toLowerCase()}.`); };
+  const setStatus = (id, status) => {
+    setList(list.map(c => c.id === id ? { ...c, status } : c));
+    adminApi.setCompanyStatus(id, status).then(() => toast(`Company ${status.toLowerCase()} and saved.`)).catch(() => toast('Updated locally — server sync failed.'));
+  };
 
   return <>
     <SectionHead title="Companies" subtitle="Verify employers and manage their hiring accounts.">
@@ -429,7 +443,10 @@ function Circulars({ list, setList, toast }) {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('All');
   const shown = list.filter(c => `${c.title} ${c.company} ${c.location}`.toLowerCase().includes(q.toLowerCase()) && (filter === 'All' || c.status === filter));
-  const setStatus = (id, status) => { setList(list.map(c => c.id === id ? { ...c, status } : c)); toast(`Circular marked ${status.toLowerCase()}.`); };
+  const setStatus = (id, status) => {
+    setList(list.map(c => c.id === id ? { ...c, status } : c));
+    adminApi.setCircularStatus(id, status).then(() => toast(`Circular marked ${status.toLowerCase()} and saved.`)).catch(() => toast('Updated locally — server sync failed.'));
+  };
 
   return <>
     <SectionHead title="Job Circulars" subtitle="Approve, reject and feature hiring circulars.">
@@ -516,9 +533,12 @@ function Payments({ list, toast }) {
 
 function Messages({ list, setList, toast }) {
   const [active, setActive] = useState(list[0]);
+  useEffect(() => { setActive(current => list.find(m => m.id === current?.id) || list[0] || current); }, [list]);
   const open = (m) => {
     setActive(m);
+    if (!m.unread) return;
     setList(list.map(x => x.id === m.id ? { ...x, unread: false } : x));
+    adminApi.setMessageRead(m.id, false).catch(() => {});
   };
   const unread = list.filter(m => m.unread).length;
 
@@ -592,10 +612,23 @@ function AdminShell({ route, authed, onLogin, onLogout }) {
   const [circulars, setCirculars] = useState(seedCirculars);
   const [categories, setCategories] = useState(seedCategories);
   const [messages, setMessages] = useState(seedMessages);
+  const [payments, setPayments] = useState(seedPayments);
+  const [overview, setOverview] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
   const toast = (msg) => setToastMsg(msg);
   const current = route || 'dashboard';
   const activeLabel = NAV_GROUPS.flatMap(g => g.items).find(i => i.key === current)?.label || 'Dashboard';
+
+  useEffect(() => {
+    if (!authed) return;
+    const load = (promise, apply) => promise.then(data => apply(data)).catch(() => {});
+    load(adminApi.candidates(), setCandidates);
+    load(adminApi.companies(), setCompanies);
+    load(adminApi.circulars(), setCirculars);
+    load(adminApi.messages(), setMessages);
+    load(adminApi.payments(), setPayments);
+    load(adminApi.overview(), setOverview);
+  }, [authed]);
 
   useEffect(() => {
     if (!toastMsg) return undefined;
@@ -648,7 +681,7 @@ function AdminShell({ route, authed, onLogin, onLogout }) {
       </header>
 
       <main className="ad-content">
-        {current === 'dashboard' && <Dashboard candidates={candidates} circulars={circulars} payments={seedPayments} go={go} />}
+        {current === 'dashboard' && <Dashboard candidates={candidates} circulars={circulars} payments={payments} overview={overview} go={go} />}
         {current === 'candidates' && <Candidates list={candidates} setList={setCandidates} toast={toast} />}
         {current === 'companies' && <Companies list={companies} setList={setCompanies} toast={toast} />}
         {current === 'circulars' && <Circulars list={circulars} setList={setCirculars} toast={toast} />}
@@ -665,7 +698,7 @@ function AdminShell({ route, authed, onLogin, onLogout }) {
 }
 
 export default function AdminPanel() {
-  const [authed, setAuthed] = useState(() => sessionStorage.getItem('jl_admin') === '1');
+  const [authed, setAuthed] = useState(() => !!getToken('admin'));
   const [route, setRoute] = useState('dashboard');
 
   const parse = () => {
@@ -692,12 +725,11 @@ export default function AdminPanel() {
   }, [authed]);
 
   const login = () => {
-    sessionStorage.setItem('jl_admin', '1');
     setAuthed(true);
     window.location.hash = '#/admin';
   };
   const logout = () => {
-    sessionStorage.removeItem('jl_admin');
+    setStoredToken(null, 'admin');
     setAuthed(false);
     window.location.hash = '#/admin/login';
   };

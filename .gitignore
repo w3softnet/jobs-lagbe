@@ -2,3 +2,5 @@ node_modules/
 dist/
 .commandcode/
 *.log
+
+server/data/

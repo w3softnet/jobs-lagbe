@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import './styles.css';
 import AdminPanel from './admin.jsx';
+import { authApi, profileApi, getToken, setToken } from './api.js';
 import { HOME_TUTOR, bdLocations, homeTutorSubjects } from './bdLocations.js';
 
 const people = [
@@ -248,7 +249,7 @@ function SelectMenu({ label, value, options, onChange, icon }) {
   </div>;
 }
 
-function SiteHeader({ t, language, setLanguage, page, onAction, onLogin }) {
+function SiteHeader({ t, language, setLanguage, page, onAction, onLogin, user }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const link = (hash) => (page === 'home' ? hash : '#/');
   return <header className="site-header">
@@ -262,7 +263,7 @@ function SiteHeader({ t, language, setLanguage, page, onAction, onLogin }) {
       </nav>
       <div className="nav-actions">
         <button className="language-toggle" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')} aria-label="Switch language">{language === 'en' ? 'বাংলা' : 'English'} <ChevronDown size={14} /></button>
-        <button className="login-link" onClick={onLogin}>{t.login}</button>
+        <button className="login-link" onClick={user ? () => { window.location.hash = user.role === 'company' ? '#/company-profile' : '#/profile'; } : onLogin}>{user ? `Hi, ${user.name.split(' ')[0]}` : t.login}</button>
         <button className="button button-small button-outline" onClick={() => onAction('Company registration will be available when accounts are connected.')}>{t.company}</button>
       </div>
     </div>
@@ -927,11 +928,43 @@ function AuthModal({ language, mode, setMode, onClose, onSubmit }) {
   </div>;
 }
 
-function ProfilePage({ language, role, onAction }) {
+function ProfilePage({ language, role, onAction, user, onSignOut }) {
   const a = (en, bn) => (language === 'bn' ? bn : en);
-  const [form, setForm] = useState({ category: '', name: '', mobile: '', email: '', address: '', experience: '', expected: '', subject: '', title: '', details: '' });
+  const [form, setForm] = useState({ category: '', name: user?.name || '', mobile: user?.mobile || '', email: user?.email || '', address: '', experience: '', expected: '', subject: '', title: '', details: '' });
+  const [status, setStatus] = useState(user?.status || 'Pending');
+  const [saving, setSaving] = useState(false);
   const set = (key) => (event) => setForm(current => ({ ...current, [key]: event.target.value }));
   const isCompany = role === 'company';
+
+  useEffect(() => {
+    if (!getToken()) return;
+    profileApi.get().then(({ profile }) => {
+      setForm(current => ({ ...current, ...Object.fromEntries(Object.entries(profile).filter(([, value]) => value != null)) }));
+      setStatus(profile.status);
+    }).catch(() => {});
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await profileApi.save({ ...form, name: form.name || user?.name, mobile: form.mobile || user?.mobile });
+      onAction(a('Profile saved to the database.', 'প্রোফাইল ডেটাবেজে সেভ হয়েছে।'));
+    } catch (error) {
+      onAction(error.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!user) return <main id="main" tabIndex="-1">
+    <section className="page-hero" aria-labelledby="profile-title">
+      <div className="section-shell">
+        <span className="section-kicker">{a('ACCOUNT REQUIRED', 'অ্যাকাউন্ট প্রয়োজন')}</span>
+        <h1 id="profile-title">{a('Please sign in to manage your profile', 'প্রোফাইল পরিচালনা করতে সাইন ইন করুন')}</h1>
+        <p className="page-hero-text">{a('Create an account or sign in to build your CV and keep it saved.', 'সিভি তৈরি ও সংরক্ষণ করতে অ্যাকাউন্ট খুলুন বা সাইন ইন করুন।')}</p>
+      </div>
+    </section>
+  </main>;
 
   return <main id="main" tabIndex="-1">
     <section className="page-hero" aria-labelledby="profile-title">
@@ -944,7 +977,7 @@ function ProfilePage({ language, role, onAction }) {
     <section className="directory-section">
       <div className="section-shell">
         <div className="profile-edit-card">
-          <div className="profile-status"><span className="status-dot" /> {a('Unpaid — profile hidden from the directory', 'আনপেইড — প্রোফাইল ডিরেক্টরিতে হাইড আছে')}</div>
+          <div className="profile-status"><span className="status-dot" /> {status === 'Approved' || status === 'Verified' ? a('Approved — visible in the directory', 'অনুমোদিত — ডিরেক্টরিতে দৃশ্যমান') : a('Pending — saved in the database and awaiting review', 'পেন্ডিং — ডেটাবেজে সংরক্ষিত, পর্যালোচনার অপেক্ষায়')}</div>
           <div className="profile-edit-grid">
             <label className="auth-field"><span>{a('Category', 'ক্যাটাগরি')}</span><select value={form.category} onChange={set('category')}><option value="">{a('Select a category', 'ক্যাটাগরি নির্বাচন করুন')}</option>{allCategories.map(category => <option key={category.name} value={category.name}>{language === 'bn' ? category.bn : category.name}</option>)}</select></label>
             {isCompany ? <>
@@ -961,7 +994,8 @@ function ProfilePage({ language, role, onAction }) {
             </>}
           </div>
           <div className="profile-edit-actions">
-            <button className="button button-primary" onClick={() => onAction('Save and payment will be available when accounts are connected.')}>{a('Save & Continue to Payment', 'সেভ করে পেমেন্টে যান')} <ArrowRight size={16} /></button>
+            <button className="button button-primary" disabled={saving} onClick={save}>{saving ? a('Saving…', 'সেভ হচ্ছে…') : a('Save Profile', 'প্রোফাইল সেভ করুন')} <ArrowRight size={16} /></button>
+            <button className="button button-outline" onClick={onSignOut}>{a('Sign out', 'সাইন আউট')}</button>
           </div>
         </div>
       </div>
@@ -985,7 +1019,13 @@ function App() {
   const [categorySearch, setCategorySearch] = useState('');
   const [authMode, setAuthMode] = useState(null);
   const [profileRole, setProfileRole] = useState(null);
+  const [user, setUser] = useState(null);
   const [hash, setHash] = useState(() => window.location.hash);
+
+  useEffect(() => {
+    if (!getToken()) return;
+    authApi.me().then(({ user: me }) => setUser(me)).catch(() => setToken(null));
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -1022,11 +1062,35 @@ function App() {
   }), [query, salary, experience, location, division, district, upazila, subject, language]);
 
   const action = (message) => setNotice(message);
-  const handleAuth = (payload) => {
-    if (payload.action === 'signin') { setAuthMode(null); setProfileRole('employee'); window.location.hash = '#/profile'; action(language === 'bn' ? 'সফলভাবে সাইন ইন হয়েছে।' : 'Signed in successfully.'); return; }
-    if (payload.action === 'signup') { setAuthMode(null); setProfileRole(payload.role); window.location.hash = payload.role === 'company' ? '#/company-profile' : '#/profile'; action(language === 'bn' ? 'অ্যাকাউন্ট তৈরি হয়েছে।' : 'Account created. Your profile is hidden until payment.'); return; }
-    if (payload.action === 'google') { setAuthMode(null); setProfileRole('employee'); window.location.hash = '#/profile'; action(language === 'bn' ? 'Google দিয়ে সাইন ইন।' : 'Signed in with Google.'); return; }
-    if (payload.action === 'forgot') { action(language === 'bn' ? 'পাসওয়ার্ড রিসেট লিংক পাঠানো হবে।' : 'A password reset link will be sent.'); }
+  const handleAuth = async (payload) => {
+    const a = (en, bn) => (language === 'bn' ? bn : en);
+    try {
+      if (payload.action === 'signin') {
+        const { token, user: me } = await authApi.signin({ identifier: payload.identifier, password: payload.password });
+        setToken(token);
+        setUser(me);
+        setAuthMode(null);
+        setProfileRole(me.role);
+        window.location.hash = me.role === 'company' ? '#/company-profile' : '#/profile';
+        action(a('Signed in successfully.', 'সফলভাবে সাইন ইন হয়েছে।'));
+        return;
+      }
+      if (payload.action === 'signup') {
+        const { token, user: me } = await authApi.signup({ name: payload.name, mobile: payload.mobile, email: payload.email, password: payload.password, role: payload.role });
+        setToken(token);
+        setUser(me);
+        setAuthMode(null);
+        setProfileRole(me.role);
+        window.location.hash = me.role === 'company' ? '#/company-profile' : '#/profile';
+        action(a('Account created and saved. Complete your profile.', 'অ্যাকাউন্ট তৈরি হয়েছে। প্রোফাইল সম্পূর্ণ করুন।'));
+        return;
+      }
+    } catch (error) {
+      action(error.message);
+      return;
+    }
+    if (payload.action === 'google') { action(a('Google sign-in is not connected yet. Please use mobile or email.', 'Google সাইন-ইন এখনো সংযুক্ত নয়। মোবাইল বা ইমেইল ব্যবহার করুন।')); return; }
+    if (payload.action === 'forgot') { action(a('A password reset link will be sent.', 'পাসওয়ার্ড রিসেট লিংক পাঠানো হবে।')); }
   };
   const uploadCv = () => document.getElementById('cv-upload').click();
   const handleFile = (event) => {
@@ -1051,9 +1115,9 @@ function App() {
 
   return <div className="site" id="top">
     <a className="skip-link" href="#main" onClick={skipToMain}>Skip to content</a>
-    <SiteHeader t={t} language={language} setLanguage={setLanguage} page={page} onAction={action} onLogin={() => setAuthMode('signin')} />
+    <SiteHeader t={t} language={language} setLanguage={setLanguage} page={page} onAction={action} onLogin={() => setAuthMode('signin')} user={user} />
     {isProfile || isCompanyProfile
-      ? <ProfilePage language={language} role={isCompanyProfile ? 'company' : 'employee'} onAction={action} />
+      ? <ProfilePage language={language} role={isCompanyProfile ? 'company' : 'employee'} onAction={action} user={user} onSignOut={async () => { try { await authApi.signout(); } catch {} setToken(null); setUser(null); window.location.hash = '#/'; action(language === 'bn' ? 'সাইন আউট হয়েছে।' : 'Signed out.'); }} />
       : isHomeTutor
       ? <HomeTutorPage t={t} language={language} onAction={action} />
       : isCandidates
